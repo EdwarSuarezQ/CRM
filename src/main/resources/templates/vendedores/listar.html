@@ -1,0 +1,158 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Listado de Vendedores</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .header {
+        background-color: #2c3e50;
+        color: white;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .nav {
+        background-color: #34495e;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .nav a {
+        color: white;
+        text-decoration: none;
+        margin-right: 20px;
+        padding: 5px 10px;
+      }
+      .nav a:hover {
+        background-color: #2c3e50;
+      }
+      .section {
+        background-color: #ecf0f1;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .section h2 {
+        margin-top: 0;
+        color: #2c3e50;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+      }
+      th {
+        background-color: #2c3e50;
+        color: white;
+        padding: 10px;
+        text-align: left;
+      }
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #bdc3c7;
+      }
+      tr:nth-child(even) {
+        background-color: #f8f9fa;
+      }
+      a {
+        color: #3498db;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .filtros label {
+        display: inline-block;
+        margin-right: 15px;
+      }
+      .filtros input,
+      .filtros select {
+        max-width: 200px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <div class="header">
+        <h1>Listado de Vendedores</h1>
+      </div>
+
+      <div class="nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/">Clientes</a>
+        <a href="/prospectos">Prospectos</a>
+        <a href="/oportunidades">Oportunidades</a>
+        <a href="/actividades">Actividades</a>
+        <a href="/reportes">Reportes</a>
+        <a href="/usuarios">Usuarios</a>
+        <a href="/roles">Roles</a>
+        <a href="/vendedores/nuevo">Nuevo Vendedor</a>
+      </div>
+
+      <div class="section filtros">
+        <h2>Filtros</h2>
+        <form th:action="@{/vendedores}" method="get">
+          <label>Nombre:</label>
+          <input type="text" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre" />
+
+          <label>Estado:</label>
+          <select name="estado">
+            <option value="">Todos</option>
+            <option value="Activo" th:selected="${estado == 'Activo'}">Activo</option>
+            <option value="Inactivo" th:selected="${estado == 'Inactivo'}">Inactivo</option>
+          </select>
+
+          <button type="submit">Filtrar</button>
+          <a th:href="@{/vendedores}">Limpiar</a>
+        </form>
+      </div>
+
+      <div class="section">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr th:each="vendedor : ${vendedores}">
+              <td th:text="${vendedor.id}"></td>
+              <td th:text="${vendedor.nombre}"></td>
+              <td th:text="${vendedor.correo}"></td>
+              <td th:text="${vendedor.telefono}"></td>
+              <td th:text="${vendedor.estado}"></td>
+
+              <td>
+                <a th:href="@{/vendedores/editar/{id}(id=${vendedor.id})}"> Editar </a>
+
+                |
+
+                <a
+                  th:href="@{/vendedores/eliminar/{id}(id=${vendedor.id})}"
+                  onclick="return confirm('¿Está seguro de eliminar este vendedor?');"
+                >
+                  Eliminar
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

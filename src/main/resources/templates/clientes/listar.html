@@ -1,0 +1,174 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Listado de Clientes</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .header {
+        background-color: #2c3e50;
+        color: white;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .nav {
+        background-color: #34495e;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .nav a {
+        color: white;
+        text-decoration: none;
+        margin-right: 20px;
+        padding: 5px 10px;
+      }
+      .nav a:hover {
+        background-color: #2c3e50;
+      }
+      .section {
+        background-color: #ecf0f1;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .section h2 {
+        margin-top: 0;
+        color: #2c3e50;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+      }
+      th {
+        background-color: #2c3e50;
+        color: white;
+        padding: 10px;
+        text-align: left;
+      }
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #bdc3c7;
+      }
+      tr:nth-child(even) {
+        background-color: #f8f9fa;
+      }
+      a {
+        color: #3498db;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .filtros label {
+        display: inline-block;
+        margin-right: 15px;
+      }
+      .filtros input,
+      .filtros select {
+        max-width: 200px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <div class="header">
+        <h1>Listado de Clientes</h1>
+      </div>
+
+      <div class="nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/vendedores">Vendedores</a>
+        <a href="/prospectos">Prospectos</a>
+        <a href="/oportunidades">Oportunidades</a>
+        <a href="/actividades">Actividades</a>
+        <a href="/reportes">Reportes</a>
+        <a href="/usuarios">Usuarios</a>
+        <a href="/nuevo">Nuevo Cliente</a>
+      </div>
+
+      <div class="section filtros">
+        <h2>Filtros</h2>
+        <form th:action="@{/clientes}" method="get">
+          <label>Nombre:</label>
+          <input type="text" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre" />
+
+          <label>Estado:</label>
+          <select name="estado">
+            <option value="">Todos</option>
+            <option value="Activo" th:selected="${estado == 'Activo'}">Activo</option>
+            <option value="Inactivo" th:selected="${estado == 'Inactivo'}">Inactivo</option>
+          </select>
+
+          <label>Vendedor:</label>
+          <select name="vendedorId">
+            <option value="">Todos</option>
+            <option th:each="vendedor : ${vendedores}" 
+                    th:value="${vendedor.id}" 
+                    th:selected="${vendedorId != null && vendedorId == vendedor.id}">
+              <span th:text="${vendedor.nombre}"></span>
+            </option>
+          </select>
+
+          <button type="submit">Filtrar</button>
+          <a th:href="@{/clientes}">Limpiar</a>
+        </form>
+      </div>
+
+      <div class="section">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th>Empresa</th>
+              <th>Vendedor</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr th:each="cliente : ${clientes}">
+              <td th:text="${cliente.id}"></td>
+              <td th:text="${cliente.nombre}"></td>
+              <td th:text="${cliente.correo}"></td>
+              <td th:text="${cliente.telefono}"></td>
+              <td th:text="${cliente.empresa}"></td>
+              <td th:text="${cliente.vendedor != null ? cliente.vendedor.nombre : 'Sin asignar'}"></td>
+              <td th:text="${cliente.estado}"></td>
+
+              <td>
+                <a th:href="@{/editar/{id}(id=${cliente.id})}"> Editar </a>
+
+                |
+
+                <a
+                  th:href="@{/eliminar/{id}(id=${cliente.id})}"
+                  onclick="
+                    return confirm('¿Está seguro de eliminar este cliente?');
+                  "
+                >
+                  Eliminar
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>
+

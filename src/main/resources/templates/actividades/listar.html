@@ -1,0 +1,178 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Listado de Actividades Comerciales</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .header {
+        background-color: #2c3e50;
+        color: white;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .nav {
+        background-color: #34495e;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .nav a {
+        color: white;
+        text-decoration: none;
+        margin-right: 20px;
+        padding: 5px 10px;
+      }
+      .nav a:hover {
+        background-color: #2c3e50;
+      }
+      .section {
+        background-color: #ecf0f1;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .section h2 {
+        margin-top: 0;
+        color: #2c3e50;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+      }
+      th {
+        background-color: #2c3e50;
+        color: white;
+        padding: 10px;
+        text-align: left;
+      }
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #bdc3c7;
+      }
+      tr:nth-child(even) {
+        background-color: #f8f9fa;
+      }
+      a {
+        color: #3498db;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .filtros label {
+        display: inline-block;
+        margin-right: 15px;
+      }
+      .filtros input,
+      .filtros select {
+        max-width: 200px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <div class="header">
+        <h1>Listado de Actividades Comerciales</h1>
+      </div>
+
+      <div class="nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/">Clientes</a>
+        <a href="/vendedores">Vendedores</a>
+        <a href="/prospectos">Prospectos</a>
+        <a href="/oportunidades">Oportunidades</a>
+        <a href="/reportes">Reportes</a>
+        <a href="/usuarios">Usuarios</a>
+        <a href="/actividades/nuevo">Nueva Actividad</a>
+      </div>
+
+      <div class="section filtros">
+        <h2>Filtros</h2>
+        <form th:action="@{/actividades}" method="get">
+          <label>Tipo:</label>
+          <select name="tipo">
+            <option value="">Todos</option>
+            <option value="Llamada" th:selected="${tipo == 'Llamada'}">Llamada</option>
+            <option value="Visita" th:selected="${tipo == 'Visita'}">Visita</option>
+            <option value="Reunión" th:selected="${tipo == 'Reunión'}">Reunión</option>
+            <option value="Correo" th:selected="${tipo == 'Correo'}">Correo</option>
+          </select>
+
+          <label>Vendedor:</label>
+          <select name="vendedorId">
+            <option value="">Todos</option>
+            <option th:each="vendedor : ${vendedores}" 
+                    th:value="${vendedor.id}" 
+                    th:selected="${vendedorId != null && vendedorId == vendedor.id}">
+              <span th:text="${vendedor.nombre}"></span>
+            </option>
+          </select>
+
+          <label>Fecha Inicio:</label>
+          <input type="datetime-local" name="fechaInicio" th:value="${fechaInicio}" />
+
+          <label>Fecha Fin:</label>
+          <input type="datetime-local" name="fechaFin" th:value="${fechaFin}" />
+
+          <br /><br />
+
+          <button type="submit">Filtrar</button>
+          <a th:href="@{/actividades}">Limpiar</a>
+        </form>
+      </div>
+
+      <div class="section">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tipo</th>
+              <th>Descripción</th>
+              <th>Fecha</th>
+              <th>Resultado</th>
+              <th>Oportunidad</th>
+              <th>Vendedor</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr th:each="actividad : ${actividades}">
+              <td th:text="${actividad.id}"></td>
+              <td th:text="${actividad.tipo}"></td>
+              <td th:text="${actividad.descripcion}"></td>
+              <td th:text="${actividad.fecha}"></td>
+              <td th:text="${actividad.resultado}"></td>
+              <td th:text="${actividad.oportunidad != null ? actividad.oportunidad.nombre : 'Sin asignar'}"></td>
+              <td th:text="${actividad.vendedor != null ? actividad.vendedor.nombre : 'Sin asignar'}"></td>
+
+              <td>
+                <a th:href="@{/actividades/editar/{id}(id=${actividad.id})}"> Editar </a>
+
+                |
+
+                <a
+                  th:href="@{/actividades/eliminar/{id}(id=${actividad.id})}"
+                  onclick="return confirm('¿Está seguro de eliminar esta actividad?');"
+                >
+                  Eliminar
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>
