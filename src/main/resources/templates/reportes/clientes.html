@@ -1,5 +1,6 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
     <title>Reporte de Clientes</title>
@@ -83,14 +84,14 @@
 
       <div class="nav">
         <a href="/reportes">Volver a Reportes</a>
-        <a href="/">Clientes</a>
         <a href="/dashboard">Dashboard</a>
-        <a href="/vendedores">Vendedores</a>
+        <a href="/">Clientes</a>
         <a href="/prospectos">Prospectos</a>
         <a href="/oportunidades">Oportunidades</a>
         <a href="/actividades">Actividades</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles">Roles</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/vendedores">Vendedores</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
+        <a href="/logout" style="float:right;">Cerrar Sesión</a>
       </div>
 
       <div class="section">

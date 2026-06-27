@@ -1,8 +1,9 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
-    <title>Nueva Oportunidad</title>
+    <title th:text="${oportunidad.id == null ? 'Nueva Oportunidad' : 'Editar Oportunidad'}">Oportunidad - CRM</title>
     <style>
       body {
         font-family: Arial, sans-serif;
@@ -81,49 +82,49 @@
   <body>
     <div class="dashboard">
       <div class="header">
-        <h1>Nueva Oportunidad</h1>
+        <h1 th:text="${oportunidad.id == null ? 'Nueva Oportunidad' : 'Editar Oportunidad'}">Oportunidad</h1>
       </div>
 
       <div class="nav">
         <a href="/dashboard">Dashboard</a>
         <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
         <a href="/prospectos">Prospectos</a>
         <a href="/actividades">Actividades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles">Roles</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/reportes">Reportes</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/vendedores">Vendedores</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
         <a href="/oportunidades">Oportunidades</a>
+        <a href="/logout" style="float:right;">Cerrar Sesión</a>
       </div>
 
       <div class="section">
         <form th:action="@{/oportunidades/guardar}" th:object="${oportunidad}" method="post">
           <input type="hidden" th:field="*{id}" />
 
-          <label>Nombre:</label>
-          <input type="text" th:field="*{nombre}" />
+          <label>Nombre: <span style="color:#e74c3c;">*</span></label>
+          <input type="text" th:field="*{nombre}" required />
 
           <label>Descripción:</label>
           <textarea th:field="*{descripcion}" rows="3" cols="30"></textarea>
 
-          <label>Monto:</label>
-          <input type="number" step="0.01" th:field="*{monto}" />
+          <label>Monto ($): <span style="color:#e74c3c;">*</span></label>
+          <input type="number" step="0.01" min="0" th:field="*{monto}" required />
 
-<label>Cliente:</label>
-           <select th:field="*{clienteId}">
-             <option value="">Sin asignar</option>
-             <option th:each="cliente : ${clientes}" 
-                     th:value="${cliente.id}" 
-                     th:text="${cliente.nombre}"></option>
-           </select>
+          <label>Cliente:</label>
+          <select th:field="*{clienteId}">
+            <option value="">Sin asignar</option>
+            <option th:each="cliente : ${clientes}"
+                    th:value="${cliente.id}"
+                    th:text="${cliente.nombre}"></option>
+          </select>
 
-           <label>Vendedor:</label>
-           <select th:field="*{vendedorId}">
-             <option value="">Sin asignar</option>
-             <option th:each="vendedor : ${vendedores}" 
-                     th:value="${vendedor.id}" 
-                     th:text="${vendedor.nombre}"></option>
-           </select>
+          <label>Vendedor:</label>
+          <select th:field="*{vendedorId}">
+            <option value="">Sin asignar</option>
+            <option th:each="vendedor : ${vendedores}"
+                    th:value="${vendedor.id}"
+                    th:text="${vendedor.nombre}"></option>
+          </select>
 
           <label>Estado:</label>
           <select th:field="*{estado}">
@@ -133,6 +134,15 @@
             <option value="Ganado">Ganado</option>
             <option value="Perdido">Perdido</option>
           </select>
+
+          <label>Fecha de Creación:</label>
+          <input type="date" th:field="*{fechaCreacion}" />
+
+          <label>Fecha de Cierre
+            <span style="font-weight:normal; color:#7f8c8d;">
+            </span>:
+          </label>
+          <input type="date" th:field="*{fechaCierre}" />
 
           <br /><br />
 

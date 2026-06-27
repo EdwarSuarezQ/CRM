@@ -28,6 +28,12 @@ public class SecurityConfig {
       .authorizeHttpRequests(auth -> auth
         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
         .requestMatchers("/login").permitAll()
+        .requestMatchers("/error/**").permitAll()
+        // Solo ADMIN puede gestionar usuarios, roles y vendedores
+        .requestMatchers("/usuarios/**", "/roles/**", "/vendedores/nuevo", "/vendedores/guardar", "/vendedores/editar/**", "/vendedores/eliminar/**").hasRole("ADMIN")
+        // ADMIN y GERENTE pueden ver reportes completos
+        .requestMatchers("/reportes/**").hasAnyRole("ADMIN", "GERENTE")
+        // VENDEDOR solo puede ver su propio dashboard reducido y operar clientes/prospectos/oportunidades/actividades
         .anyRequest().authenticated()
       )
       .formLogin(form -> form
@@ -39,6 +45,9 @@ public class SecurityConfig {
         .logoutUrl("/logout")
         .logoutSuccessUrl("/login?logout")
         .permitAll()
+      )
+      .exceptionHandling(ex -> ex
+        .accessDeniedPage("/error/403")
       )
       .csrf(csrf -> csrf.disable());
 

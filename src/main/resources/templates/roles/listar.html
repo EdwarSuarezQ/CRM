@@ -1,5 +1,6 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
     <title>Listado de Roles</title>
@@ -12,13 +13,11 @@
         max-width: 1200px;
         margin: 0 auto;
       }
-      .header {
-        background-color: #2c3e50;
-        color: white;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
+      .header { background-color: #2c3e50; color: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+      .header h1 { margin: 0; }
+      .header-user { font-size: 0.9em; display: flex; align-items: center; gap: 12px; }
+      .btn-logout { background-color: #e74c3c; color: white; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 0.85em; font-weight: bold; }
+      .btn-logout:hover { background-color: #c0392b; text-decoration: none; }
       .nav {
         background-color: #34495e;
         padding: 10px;
@@ -62,13 +61,16 @@
       tr:nth-child(even) {
         background-color: #f8f9fa;
       }
-      a {
-        color: #3498db;
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
+      a { color: #3498db; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .dropdown { position: relative; display: inline-block; }
+      .dropdown-btn { cursor: pointer; font-size: 0.9em; }
+      .dropdown-menu { display: none; position: absolute; right: 0; z-index: 100; background-color: white; min-width: 150px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 4px; overflow: hidden; }
+      .dropdown-menu a { display: block; padding: 8px 14px; color: #2c3e50; text-decoration: none; font-size: 0.88em; border-bottom: 1px solid #f0f0f0; }
+      .dropdown-menu a:last-child { border-bottom: none; }
+      .dropdown-menu a:hover { background-color: #ecf0f1; }
+      .dropdown-menu a.danger { color: #e74c3c; }
+      .dropdown:hover .dropdown-menu { display: block; }
     </style>
   </head>
 
@@ -76,16 +78,19 @@
     <div class="dashboard">
       <div class="header">
         <h1>Listado de Roles</h1>
+        <div class="header-user" sec:authorize="isAuthenticated()">
+          <span>Hola, <strong sec:authentication="name">usuario</strong></span>
+          <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+        </div>
       </div>
-
       <div class="nav">
         <a href="/dashboard">Dashboard</a>
         <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
         <a href="/prospectos">Prospectos</a>
         <a href="/oportunidades">Oportunidades</a>
         <a href="/actividades">Actividades</a>
         <a href="/reportes">Reportes</a>
+        <a href="/vendedores">Vendedores</a>
         <a href="/usuarios">Usuarios</a>
         <a href="/roles/nuevo">Nuevo Rol</a>
       </div>
@@ -106,16 +111,15 @@
               <td th:text="${rol.nombre}"></td>
 
               <td>
-                <a th:href="@{/roles/editar/{id}(id=${rol.id})}"> Editar </a>
-
-                |
-
-                <a
-                  th:href="@{/roles/eliminar/{id}(id=${rol.id})}"
-                  onclick="return confirm('¿Está seguro de eliminar este rol?');"
-                >
-                  Eliminar
-                </a>
+                <div class="dropdown">
+                  <button class="dropdown-btn">Acciones ▾</button>
+                  <div class="dropdown-menu">
+                    <a th:href="@{/roles/editar/{id}(id=${rol.id})}">Editar</a>
+                    <a th:href="@{/roles/eliminar/{id}(id=${rol.id})}"
+                       class="danger"
+                       onclick="return confirm('¿Eliminar este rol?');">Eliminar</a>
+                  </div>
+                </div>
               </td>
             </tr>
           </tbody>

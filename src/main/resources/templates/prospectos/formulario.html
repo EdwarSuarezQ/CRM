@@ -1,8 +1,9 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
-    <title>Nuevo Prospecto</title>
+    <title th:text="${prospecto.id == null ? 'Nuevo Prospecto' : 'Editar Prospecto'}">Prospecto - CRM</title>
     <style>
       body {
         font-family: Arial, sans-serif;
@@ -81,27 +82,27 @@
   <body>
     <div class="dashboard">
       <div class="header">
-        <h1>Nuevo Prospecto</h1>
+        <h1 th:text="${prospecto.id == null ? 'Nuevo Prospecto' : 'Editar Prospecto'}">Prospecto</h1>
       </div>
 
       <div class="nav">
         <a href="/dashboard">Dashboard</a>
         <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
         <a href="/oportunidades">Oportunidades</a>
         <a href="/actividades">Actividades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles">Roles</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/reportes">Reportes</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/vendedores">Vendedores</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
         <a href="/prospectos">Prospectos</a>
+        <a href="/logout" style="float:right;">Cerrar Sesión</a>
       </div>
 
       <div class="section">
         <form th:action="@{/prospectos/guardar}" th:object="${prospecto}" method="post">
           <input type="hidden" th:field="*{id}" />
 
-          <label>Nombre:</label>
-          <input type="text" th:field="*{nombre}" />
+          <label>Nombre: <span style="color:#e74c3c;">*</span></label>
+          <input type="text" th:field="*{nombre}" required />
 
           <label>Correo:</label>
           <input type="email" th:field="*{correo}" />

@@ -116,6 +116,7 @@ public class ProspectoController {
   public String convertirACliente(@PathVariable Long id) {
     Prospecto prospecto = prospectoService.buscarPorId(id);
     if (prospecto != null) {
+      // No eliminar aquí — el prospecto se elimina solo si el usuario guarda el cliente
       return "redirect:/nuevo?prospectoId=" + id;
     }
     return "redirect:/prospectos";

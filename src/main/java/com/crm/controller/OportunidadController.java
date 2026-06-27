@@ -1,6 +1,5 @@
 package com.crm.controller;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -118,6 +117,17 @@ public class OportunidadController {
   @GetMapping("/oportunidades/eliminar/{id}")
   public String eliminarOportunidad(@PathVariable Long id) {
     oportunidadService.eliminar(id);
+    return "redirect:/oportunidades";
+  }
+
+  @GetMapping("/oportunidades/cerrar/{id}")
+  public String cerrarOportunidad(@PathVariable Long id, @RequestParam String resultado) {
+    Oportunidad oportunidad = oportunidadService.buscarPorId(id);
+    if (oportunidad != null) {
+      oportunidad.setEstado(resultado); // "Ganado" o "Perdido"
+      // El servicio se encarga de poner la fechaCierre automáticamente
+      oportunidadService.guardar(oportunidad);
+    }
     return "redirect:/oportunidades";
   }
 }

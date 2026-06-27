@@ -1,5 +1,6 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
     <title>Reporte de Oportunidades</title>
@@ -108,12 +109,14 @@
 
       <div class="nav">
         <a href="/reportes">Volver a Reportes</a>
-        <a href="/">Clientes</a>
         <a href="/dashboard">Dashboard</a>
-        <a href="/vendedores">Vendedores</a>
+        <a href="/">Clientes</a>
         <a href="/prospectos">Prospectos</a>
         <a href="/oportunidades">Oportunidades</a>
         <a href="/actividades">Actividades</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/vendedores">Vendedores</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
+        <a href="/logout" style="float:right;">Cerrar Sesión</a>
       </div>
 
       <div class="section">
@@ -161,6 +164,7 @@
               <th>Vendedor</th>
               <th>Estado</th>
               <th>Fecha Creación</th>
+              <th>Fecha Cierre</th>
             </tr>
           </thead>
 
@@ -173,6 +177,7 @@
               <td th:text="${oportunidad.vendedor != null ? oportunidad.vendedor.nombre : 'Sin asignar'}"></td>
               <td th:text="${oportunidad.estado}"></td>
               <td th:text="${oportunidad.fechaCreacion}"></td>
+              <td th:text="${oportunidad.fechaCierre != null ? oportunidad.fechaCierre : '—'}"></td>
             </tr>
           </tbody>
         </table>

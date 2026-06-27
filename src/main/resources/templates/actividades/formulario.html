@@ -1,5 +1,6 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
     <title>Nueva Actividad Comercial</title>
@@ -81,19 +82,19 @@
   <body>
     <div class="dashboard">
       <div class="header">
-        <h1>Nueva Actividad Comercial</h1>
+        <h1 th:text="${actividad.id == null ? 'Nueva Actividad Comercial' : 'Editar Actividad'}">Actividad</h1>
       </div>
 
       <div class="nav">
         <a href="/dashboard">Dashboard</a>
         <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
         <a href="/prospectos">Prospectos</a>
         <a href="/oportunidades">Oportunidades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles">Roles</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/reportes">Reportes</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/vendedores">Vendedores</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
         <a href="/actividades">Actividades</a>
+        <a href="/logout" style="float:right;">Cerrar Sesión</a>
       </div>
 
       <div class="section">
@@ -108,11 +109,11 @@
             <option value="Correo">Correo</option>
           </select>
 
-          <label>Descripción:</label>
-          <textarea th:field="*{descripcion}" rows="3" cols="30"></textarea>
+          <label>Descripción: <span style="color:#e74c3c;">*</span></label>
+          <textarea th:field="*{descripcion}" rows="3" cols="30" required></textarea>
 
-          <label>Fecha:</label>
-          <input type="datetime-local" th:field="*{fecha}" />
+          <label>Fecha: <span style="color:#e74c3c;">*</span></label>
+          <input type="datetime-local" th:field="*{fecha}" required />
 
           <label>Resultado:</label>
           <input type="text" th:field="*{resultado}" />

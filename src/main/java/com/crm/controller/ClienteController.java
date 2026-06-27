@@ -80,7 +80,8 @@ public class ClienteController {
         cliente.setTelefono(prospecto.getTelefono());
         cliente.setEmpresa(prospecto.getEmpresa());
         cliente.setVendedorId(prospecto.getVendedorId());
-        prospectoService.eliminar(prospectoId);
+        // Guardamos el prospectoId en el modelo para que el formulario lo pueda pasar al guardar
+        model.addAttribute("prospectoOrigenId", prospectoId);
       }
     } else {
       cliente.setNombre(nombre);
@@ -95,13 +96,19 @@ public class ClienteController {
   }
 
   @PostMapping("/guardar")
-  public String guardarCliente(@ModelAttribute Cliente cliente) {
+  public String guardarCliente(
+      @ModelAttribute Cliente cliente,
+      @RequestParam(value = "prospectoOrigenId", required = false) Long prospectoOrigenId) {
     if (cliente.getVendedorId() != null) {
       cliente.setVendedor(vendedorService.buscarPorId(cliente.getVendedorId()));
     } else {
       cliente.setVendedor(null);
     }
     clienteService.guardar(cliente);
+    //se eliminar el prospecto luego de guardar el cliente.
+    if (prospectoOrigenId != null) {
+      prospectoService.eliminar(prospectoOrigenId);
+    }
     return "redirect:/clientes";
   }
 

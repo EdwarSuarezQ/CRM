@@ -10,4 +10,9 @@ public class LoginController {
   public String login() {
     return "login";
   }
+
+  @GetMapping("/error/403")
+  public String accesoDenegado() {
+    return "error/403";
+  }
 }

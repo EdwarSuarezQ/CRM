@@ -1,5 +1,6 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
   <head>
     <meta charset="UTF-8" />
     <title>Listado de Oportunidades</title>
@@ -18,7 +19,17 @@
         padding: 20px;
         border-radius: 5px;
         margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
       }
+      .header h1 { margin: 0; }
+      .header-user { font-size: 0.9em; display: flex; align-items: center; gap: 12px; }
+      .btn-logout {
+        background-color: #e74c3c; color: white; padding: 6px 14px;
+        border-radius: 4px; text-decoration: none; font-size: 0.85em; font-weight: bold;
+      }
+      .btn-logout:hover { background-color: #c0392b; text-decoration: none; }
       .nav {
         background-color: #34495e;
         padding: 10px;
@@ -62,14 +73,24 @@
       tr:nth-child(even) {
         background-color: #f8f9fa;
       }
-      a {
-        color: #3498db;
-        text-decoration: none;
+      /* Dropdown acciones */
+      .dropdown { position: relative; display: inline-block; }
+      .dropdown-btn { cursor: pointer; font-size: 0.9em; }
+      .dropdown-menu {
+        display: none; position: absolute; right: 0; z-index: 100;
+        background-color: white; min-width: 160px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 4px; overflow: hidden;
       }
-      a:hover {
-        text-decoration: underline;
+      .dropdown-menu a {
+        display: block; padding: 8px 14px; color: #2c3e50;
+        text-decoration: none; font-size: 0.88em; border-bottom: 1px solid #f0f0f0;
       }
-      .filtros label {
+      .dropdown-menu a:last-child { border-bottom: none; }
+      .dropdown-menu a:hover { background-color: #ecf0f1; }
+      .dropdown-menu a.danger { color: #e74c3c; }
+      .dropdown-menu a.success { color: #27ae60; font-weight: bold; }
+      .dropdown-menu a.warning { color: #e74c3c; font-weight: bold; }
+      .dropdown:hover .dropdown-menu { display: block; }
         display: inline-block;
         margin-right: 15px;
       }
@@ -84,16 +105,20 @@
     <div class="dashboard">
       <div class="header">
         <h1>Listado de Oportunidades</h1>
+        <div class="header-user" sec:authorize="isAuthenticated()">
+          <span>Hola, <strong sec:authentication="name">usuario</strong></span>
+          <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+        </div>
       </div>
 
       <div class="nav">
         <a href="/dashboard">Dashboard</a>
         <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
         <a href="/prospectos">Prospectos</a>
         <a href="/actividades">Actividades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/reportes">Reportes</a>
+        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/vendedores">Vendedores</a>
+        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
         <a href="/oportunidades/nuevo">Nueva Oportunidad</a>
       </div>
 
@@ -148,6 +173,7 @@
               <th>Vendedor</th>
               <th>Estado</th>
               <th>Fecha Creación</th>
+              <th>Fecha Cierre</th>
               <th>Acciones</th>
             </tr>
           </thead>
@@ -160,20 +186,34 @@
               <td th:text="${oportunidad.monto}"></td>
               <td th:text="${oportunidad.cliente != null ? oportunidad.cliente.nombre : 'Sin asignar'}"></td>
               <td th:text="${oportunidad.vendedor != null ? oportunidad.vendedor.nombre : 'Sin asignar'}"></td>
-              <td th:text="${oportunidad.estado}"></td>
+              <td>
+                <span th:text="${oportunidad.estado}"
+                      th:style="${oportunidad.estado == 'Ganado'} ? 'color:#27ae60; font-weight:bold;' : (${oportunidad.estado == 'Perdido'} ? 'color:#e74c3c; font-weight:bold;' : '')">
+                </span>
+              </td>
               <td th:text="${oportunidad.fechaCreacion}"></td>
+              <td th:text="${oportunidad.fechaCierre != null ? oportunidad.fechaCierre : '—'}"></td>
 
               <td>
-                <a th:href="@{/oportunidades/editar/{id}(id=${oportunidad.id})}"> Editar </a>
-
-                |
-
-                <a
-                  th:href="@{/oportunidades/eliminar/{id}(id=${oportunidad.id})}"
-                  onclick="return confirm('¿Está seguro de eliminar esta oportunidad?');"
-                >
-                  Eliminar
-                </a>
+                <div class="dropdown">
+                  <button class="dropdown-btn">Acciones ▾</button>
+                  <div class="dropdown-menu">
+                    <a th:href="@{/oportunidades/editar/{id}(id=${oportunidad.id})}">Editar</a>
+                    <!-- Cierre rápido solo si está abierta -->
+                    <a th:if="${oportunidad.estado != 'Ganado' and oportunidad.estado != 'Perdido'}"
+                       th:href="@{/oportunidades/cerrar/{id}(id=${oportunidad.id}, resultado='Ganado')}"
+                       class="success"
+                       onclick="return confirm('¿Marcar como GANADA?');">✓ Marcar Ganado</a>
+                    <a th:if="${oportunidad.estado != 'Ganado' and oportunidad.estado != 'Perdido'}"
+                       th:href="@{/oportunidades/cerrar/{id}(id=${oportunidad.id}, resultado='Perdido')}"
+                       class="warning"
+                       onclick="return confirm('¿Marcar como PERDIDA?');">✗ Marcar Perdido</a>
+                    <a sec:authorize="hasRole('ADMIN')"
+                       th:href="@{/oportunidades/eliminar/{id}(id=${oportunidad.id})}"
+                       class="danger"
+                       onclick="return confirm('¿Eliminar esta oportunidad?');">Eliminar</a>
+                  </div>
+                </div>
               </td>
             </tr>
           </tbody>
