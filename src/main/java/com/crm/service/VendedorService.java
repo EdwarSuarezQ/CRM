@@ -26,6 +26,10 @@ public class VendedorService {
     return vendedorRepository.findById(id).orElse(null);
   }
 
+  public Vendedor buscarPorCorreo(String correo) {
+    return vendedorRepository.findByCorreo(correo);
+  }
+
   public void eliminar(Long id) {
     vendedorRepository.deleteById(id);
   }

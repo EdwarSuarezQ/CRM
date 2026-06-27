@@ -22,7 +22,7 @@ public class UsuarioService {
 
   public Usuario guardar(Usuario usuario) {
     if (usuario.getId() == null) {
-      if (usuario.getPassword() != null && !usuario.getPassword().isBlank()) {
+      if (usuario.getPassword() != null && !usuario.getPassword().isBlank() && !esPasswordCodificada(usuario.getPassword())) {
         usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
       }
     } else {
@@ -30,8 +30,13 @@ public class UsuarioService {
       if (existente != null) {
         existente.setUsername(usuario.getUsername());
         existente.setRol(usuario.getRol());
+        existente.setVendedor(usuario.getVendedor());
         if (usuario.getPassword() != null && !usuario.getPassword().isBlank()) {
-          existente.setPassword(passwordEncoder.encode(usuario.getPassword()));
+          if (esPasswordCodificada(usuario.getPassword())) {
+            existente.setPassword(usuario.getPassword());
+          } else {
+            existente.setPassword(passwordEncoder.encode(usuario.getPassword()));
+          }
         }
         return usuarioRepository.save(existente);
       }
@@ -43,7 +48,15 @@ public class UsuarioService {
     return usuarioRepository.findById(id).orElse(null);
   }
 
+  public Usuario buscarPorUsername(String username) {
+    return usuarioRepository.findByUsername(username);
+  }
+
   public void eliminar(Long id) {
     usuarioRepository.deleteById(id);
+  }
+
+  private boolean esPasswordCodificada(String password) {
+    return password != null && password.matches("^\\$2[aby]\\$\\d{2}\\$.{53}$");
   }
 }

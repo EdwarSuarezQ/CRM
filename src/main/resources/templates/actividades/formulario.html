@@ -1,147 +1,291 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Nueva Actividad Comercial</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 20px;
-      }
-      .dashboard {
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-      .header {
-        background-color: #2c3e50;
-        color: white;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav {
-        background-color: #34495e;
-        padding: 10px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav a {
-        color: white;
-        text-decoration: none;
-        margin-right: 20px;
-        padding: 5px 10px;
-      }
-      .nav a:hover {
-        background-color: #2c3e50;
-      }
-      .section {
-        background-color: #ecf0f1;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .section h2 {
-        margin-top: 0;
-        color: #2c3e50;
-      }
-      label {
-        display: block;
-        margin-top: 10px;
-        font-weight: bold;
-      }
-      input[type="text"],
-      input[type="email"],
-      input[type="number"],
-      input[type="datetime-local"],
-      textarea,
-      select {
-        width: 100%;
-        max-width: 400px;
-        padding: 8px;
-        margin-top: 5px;
-        border: 1px solid #bdc3c7;
-        border-radius: 4px;
-        font-family: Arial, sans-serif;
-      }
-      button[type="submit"] {
-        background-color: #3498db;
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 1em;
-        margin-top: 10px;
-      }
-      button[type="submit"]:hover {
-        background-color: #2980b9;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="dashboard">
-      <div class="header">
-        <h1>Nueva Actividad Comercial</h1>
-      </div>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${actividad.id == null ? 'Nueva Actividad · CRM' : 'Editar Actividad · CRM'}">Nueva Actividad · CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #222636;
+      --border:   rgba(255,255,255,.08);
+      --accent:   #6c63ff;
+      --accent2:  #a78bfa;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --blue:     #3b82f6;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --radius:   14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-      <div class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
-        <a href="/prospectos">Prospectos</a>
-        <a href="/oportunidades">Oportunidades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles">Roles</a>
-        <a href="/actividades">Actividades</a>
-      </div>
+    /* Layout */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 24px 16px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; color: var(--accent2); margin-bottom: 32px; padding: 0 8px; }
+    .logo span { color: var(--text); }
+    .nav-section { font-size: .68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .08em; padding: 0 8px; margin-bottom: 6px; margin-top: 18px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; text-decoration: none;
+      color: var(--muted); font-size: .88rem; font-weight: 500;
+      transition: all .2s; margin-bottom: 2px;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(108,99,255,.15); color: var(--accent2);
+    }
+    .nav-link .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .nav-bottom { margin-top: auto; }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; text-decoration: none;
+      color: var(--red); font-size: .88rem; font-weight: 500;
+      transition: all .2s; width: 100%;
+      background: transparent; border: none; cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,.12); }
 
-      <div class="section">
-        <form th:action="@{/actividades/guardar}" th:object="${actividad}" method="post">
-          <input type="hidden" th:field="*{id}" />
+    /* Topnav (for vendors) */
+    .topnav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 28px; display: flex; align-items: center;
+      justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 99;
+    }
+    .nav-links { display: flex; gap: 4px; }
 
-          <label>Tipo:</label>
-          <select th:field="*{tipo}">
-            <option value="Llamada">Llamada</option>
-            <option value="Visita">Visita</option>
-            <option value="Reunión">Reunión</option>
-            <option value="Correo">Correo</option>
-          </select>
+    /* Main */
+    .main { flex: 1; padding: 32px; overflow-x: hidden; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 1.9rem; font-weight: 800; background: linear-gradient(135deg, #fff 30%, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-header p { color: var(--muted); margin-top: 4px; font-size: .9rem; }
 
-          <label>Descripción:</label>
-          <textarea th:field="*{descripcion}" rows="3" cols="30"></textarea>
+    /* Breadcrumbs */
+    .breadcrumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: .85rem; }
+    .breadcrumbs a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .breadcrumbs a:hover { color: var(--accent2); }
+    .breadcrumbs span { color: var(--muted); }
 
-          <label>Fecha:</label>
-          <input type="datetime-local" th:field="*{fecha}" />
+    /* Form */
+    .form-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+    }
+    .form-section { margin-bottom: 28px; }
+    .form-section h3 { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; max-width: 500px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 10px 14px;
+      font-size: .9rem; outline: none; transition: border-color .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-group select option { background: var(--surface2); }
 
-          <label>Resultado:</label>
-          <input type="text" th:field="*{resultado}" />
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: .9rem; font-weight: 600; text-decoration: none; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #5a52e0; box-shadow: 0 4px 18px rgba(108,99,255,.4); }
+    .btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+    .btn-group { display: flex; gap: 12px; align-items: center; margin-top: 24px; }
+  </style>
+</head>
+<body>
 
-          <label>Oportunidad:</label>
-          <select th:field="*{oportunidadId}">
-            <option value="">Sin asignar</option>
-            <option th:each="oportunidad : ${oportunidades}" 
-                    th:value="${oportunidad.id}" 
-                    th:text="${oportunidad.nombre}"></option>
-          </select>
+<!-- Sidebar for admins/managers -->
+<div class="layout" th:if="${puedeVerTodo}">
+  <nav class="sidebar">
+    <div class="logo">CRM <span>Pro</span></div>
 
-          <label>Vendedor:</label>
-          <select th:field="*{vendedorId}">
-            <option value="">Sin asignar</option>
-            <option th:each="vendedor : ${vendedores}" 
-                    th:value="${vendedor.id}" 
-                    th:text="${vendedor.nombre}"></option>
-          </select>
+    <div class="nav-section">Principal</div>
+    <a class="nav-link" href="/dashboard"><span class="icon">📊</span> Dashboard</a>
 
-          <br /><br />
+    <div class="nav-section">Comercial</div>
+    <a class="nav-link" href="/clientes"><span class="icon">👥</span> Clientes</a>
+    <a class="nav-link" href="/prospectos"><span class="icon">🔍</span> Prospectos</a>
+    <a class="nav-link" href="/oportunidades"><span class="icon">💡</span> Oportunidades</a>
+    <a class="nav-link" href="/ventas"><span class="icon">💰</span> Ventas</a>
+    <a class="nav-link active" href="/actividades"><span class="icon">📋</span> Actividades</a>
 
-          <button type="submit">Guardar</button>
-        </form>
+    <div class="nav-section">Administración</div>
+    <a class="nav-link" href="/vendedores"><span class="icon">🧑‍💼</span> Vendedores</a>
+    <a class="nav-link" href="/reportes"><span class="icon">📈</span> Reportes</a>
+    <a class="nav-link" th:if="${esAdmin}" href="/usuarios"><span class="icon">🔑</span> Usuarios</a>
+    <a class="nav-link" th:if="${esAdmin}" href="/roles"><span class="icon">🛡️</span> Roles</a>
 
-        <br />
-
-        <a href="/actividades">Volver</a>
-      </div>
+    <div class="nav-bottom">
+      <a class="logout-btn" href="/logout"><span>🚪</span> Cerrar sesión</a>
     </div>
-  </body>
+  </nav>
+
+  <main class="main">
+    <div class="breadcrumbs">
+      <a href="/actividades">Actividades</a>
+      <span>/</span>
+      <span th:text="${actividad.id == null ? 'Nuevo' : 'Editar'}">Nuevo</span>
+    </div>
+
+    <div class="page-header">
+      <h1 th:text="${actividad.id == null ? 'Nueva Actividad' : 'Editar Actividad'">Nueva Actividad</h1>
+      <p th:text="${actividad.id == null ? 'Crea una nueva actividad comercial' : 'Edita los datos de la actividad'">Crea una nueva actividad comercial</p>
+    </div>
+
+    <div class="form-wrap">
+      <form th:action="@{/actividades/guardar}" th:object="${actividad}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="form-section">
+          <h3>Datos de la Actividad</h3>
+          <div class="form-group">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" th:field="*{tipo}">
+              <option value="Llamada">Llamada</option>
+              <option value="Visita">Visita</option>
+              <option value="Reunion">Reunión</option>
+              <option value="Correo">Correo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" placeholder="Descripción de la actividad"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="datetime-local" id="fecha" th:field="*{fecha}"/>
+          </div>
+          <div class="form-group">
+            <label for="resultado">Resultado</label>
+            <input type="text" id="resultado" th:field="*{resultado}" placeholder="Resultado de la actividad"/>
+          </div>
+          <div class="form-group">
+            <label for="oportunidadId">Oportunidad</label>
+            <select id="oportunidadId" th:field="*{oportunidadId}">
+              <option value="">Sin oportunidad</option>
+              <option th:each="oportunidad : ${oportunidades}"
+                      th:value="${oportunidad.id}"
+                      th:text="${oportunidad.nombre}"></option>
+            </select>
+          </div>
+          <div class="form-group" th:if="${puedeVerTodo}">
+            <label for="vendedorId">Vendedor</label>
+            <select id="vendedorId" th:field="*{vendedorId}">
+              <option value="">Sin vendedor</option>
+              <option th:each="vendedor : ${vendedores}"
+                      th:value="${vendedor.id}"
+                      th:text="${vendedor.nombre}"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary">
+            <span th:text="${actividad.id == null ? 'Crear Actividad' : 'Guardar Cambios'">Crear Actividad</span>
+          </button>
+          <a href="/actividades" class="btn btn-ghost">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<!-- Topnav for vendors -->
+<div th:if="${esVendedor}">
+  <nav class="topnav">
+    <div class="logo">CRM <span>Pro</span></div>
+    <div class="nav-links">
+      <a class="nav-link" href="/dashboard">Dashboard</a>
+      <a class="nav-link" href="/clientes">Clientes</a>
+      <a class="nav-link" href="/prospectos">Prospectos</a>
+      <a class="nav-link" href="/oportunidades">Oportunidades</a>
+      <a class="nav-link" href="/ventas">Ventas</a>
+      <a class="nav-link active" href="/actividades">Actividades</a>
+    </div>
+    <a class="logout-btn" href="/logout">Salir</a>
+  </nav>
+
+  <main class="main">
+    <div class="breadcrumbs">
+      <a href="/actividades">Actividades</a>
+      <span>/</span>
+      <span th:text="${actividad.id == null ? 'Nuevo' : 'Editar'}">Nuevo</span>
+    </div>
+
+    <div class="page-header">
+      <h1 th:text="${actividad.id == null ? 'Nueva Actividad' : 'Editar Actividad'">Nueva Actividad</h1>
+      <p th:text="${actividad.id == null ? 'Crea una nueva actividad comercial' : 'Edita los datos de la actividad'">Crea una nueva actividad comercial</p>
+    </div>
+
+    <div class="form-wrap">
+      <form th:action="@{/actividades/guardar}" th:object="${actividad}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+        <input type="hidden" th:field="*{vendedorId}"/>
+
+        <div class="form-section">
+          <h3>Datos de la Actividad</h3>
+          <div class="form-group">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" th:field="*{tipo}">
+              <option value="Llamada">Llamada</option>
+              <option value="Visita">Visita</option>
+              <option value="Reunion">Reunión</option>
+              <option value="Correo">Correo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" placeholder="Descripción de la actividad"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="datetime-local" id="fecha" th:field="*{fecha}"/>
+          </div>
+          <div class="form-group">
+            <label for="resultado">Resultado</label>
+            <input type="text" id="resultado" th:field="*{resultado}" placeholder="Resultado de la actividad"/>
+          </div>
+          <div class="form-group">
+            <label for="oportunidadId">Oportunidad</label>
+            <select id="oportunidadId" th:field="*{oportunidadId}">
+              <option value="">Sin oportunidad</option>
+              <option th:each="oportunidad : ${oportunidades}"
+                      th:value="${oportunidad.id}"
+                      th:text="${oportunidad.nombre}"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary">
+            <span th:text="${actividad.id == null ? 'Crear Actividad' : 'Guardar Cambios'">Crear Actividad</span>
+          </button>
+          <a href="/actividades" class="btn btn-ghost">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
 </html>

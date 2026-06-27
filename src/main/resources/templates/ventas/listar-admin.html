@@ -1,0 +1,355 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión de Ventas · CRM Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #222636;
+      --border:   rgba(255,255,255,.08);
+      --accent:   #6c63ff;
+      --accent2:  #a78bfa;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --blue:     #3b82f6;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --radius:   14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ---- SIDEBAR NAV ---- */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 24px 16px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; color: var(--accent2); margin-bottom: 32px; padding: 0 8px; }
+    .logo span { color: var(--text); }
+    .nav-section { font-size: .68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .08em; padding: 0 8px; margin-bottom: 6px; margin-top: 18px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; text-decoration: none;
+      color: var(--muted); font-size: .88rem; font-weight: 500;
+      transition: all .2s; margin-bottom: 2px;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(108,99,255,.15); color: var(--accent2);
+    }
+    .nav-link .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .nav-bottom { margin-top: auto; }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; text-decoration: none;
+      color: var(--red); font-size: .88rem; font-weight: 500;
+      transition: all .2s; width: 100%;
+      background: transparent; border: none; cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,.12); }
+
+    /* ---- MAIN ---- */
+    .main { flex: 1; padding: 32px; overflow-x: hidden; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 1.9rem; font-weight: 800; background: linear-gradient(135deg, #fff 30%, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-header p { color: var(--muted); margin-top: 4px; font-size: .9rem; }
+
+    /* ---- ROLE BADGE ---- */
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(108,99,255,.2); border: 1px solid rgba(108,99,255,.4);
+      color: var(--accent2); padding: 4px 12px; border-radius: 99px;
+      font-size: .75rem; font-weight: 600; margin-bottom: 20px;
+    }
+
+    /* ---- KPI GRID ---- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+    .kpi-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-color, var(--accent));
+    }
+    .kpi-card.green { --card-color: var(--green); }
+    .kpi-card.yellow { --card-color: var(--yellow); }
+    .kpi-card.red { --card-color: var(--red); }
+    .kpi-card.blue { --card-color: var(--blue); }
+    .kpi-label { font-size: .75rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--text); }
+    .kpi-sub { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ---- TOOLBAR ---- */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: .88rem; font-weight: 600; text-decoration: none; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #5a52e0; box-shadow: 0 4px 18px rgba(108,99,255,.4); }
+    .btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ---- FILTERS ---- */
+    .filters {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;
+      margin-bottom: 24px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .filter-group label { font-size: .75rem; color: var(--muted); font-weight: 500; }
+    .filter-group input,
+    .filter-group select {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 8px 12px;
+      font-size: .85rem; outline: none; min-width: 150px;
+      transition: border-color .2s;
+    }
+    .filter-group input:focus, .filter-group select:focus { border-color: var(--accent); }
+    .filter-group select option { background: var(--surface2); }
+
+    /* ---- TABLE ---- */
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .table-wrap table { width: 100%; border-collapse: collapse; }
+    .table-wrap thead th {
+      background: var(--surface2); color: var(--muted); font-size: .72rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+      padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .table-wrap tbody tr { transition: background .15s; }
+    .table-wrap tbody tr:hover { background: rgba(255,255,255,.03); }
+    .table-wrap tbody td { padding: 13px 16px; font-size: .87rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .table-wrap tbody tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 600;
+    }
+    .badge-green  { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+    .badge-yellow { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); }
+    .badge-red    { background: rgba(239,68,68,.15);  color: var(--red);   border: 1px solid rgba(239,68,68,.3); }
+    .badge-blue   { background: rgba(59,130,246,.15); color: var(--blue);  border: 1px solid rgba(59,130,246,.3); }
+
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .action-btn {
+      padding: 5px 12px; border-radius: 7px; font-size: .78rem; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; transition: all .18s;
+    }
+    .action-btn:hover { background: var(--surface2); color: var(--text); }
+    .action-btn.view:hover { border-color: var(--green); color: var(--green); }
+    .action-btn.edit:hover { border-color: var(--accent); color: var(--accent2); }
+    .action-btn.del:hover { border-color: var(--red); color: var(--red); background: rgba(239,68,68,.08); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+    .monto { font-weight: 600; color: var(--green); font-size: .9rem; }
+
+    /* ---- SUMMARY ROW ---- */
+    .summary-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; background: var(--surface2);
+      border-top: 1px solid var(--border); font-size: .82rem; color: var(--muted);
+    }
+    .summary-bar strong { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">CRM <span>Pro</span></div>
+
+    <div class="nav-section">Principal</div>
+    <a class="nav-link" href="/dashboard"><span class="icon">📊</span> Dashboard</a>
+
+    <div class="nav-section">Comercial</div>
+    <a class="nav-link" href="/"><span class="icon">👥</span> Clientes</a>
+    <a class="nav-link" href="/prospectos"><span class="icon">🔍</span> Prospectos</a>
+    <a class="nav-link" href="/oportunidades"><span class="icon">💡</span> Oportunidades</a>
+    <a class="nav-link active" href="/ventas"><span class="icon">💰</span> Ventas</a>
+    <a class="nav-link" href="/actividades"><span class="icon">📋</span> Actividades</a>
+
+    <div class="nav-section">Administración</div>
+    <a class="nav-link" href="/vendedores"><span class="icon">🧑‍💼</span> Vendedores</a>
+    <a class="nav-link" href="/reportes"><span class="icon">📈</span> Reportes</a>
+    <a class="nav-link" th:if="${esAdmin}" href="/usuarios"><span class="icon">🔑</span> Usuarios</a>
+    <a class="nav-link" th:if="${esAdmin}" href="/roles"><span class="icon">🛡️</span> Roles</a>
+
+    <div class="nav-bottom">
+      <div style="padding: 8px 12px; font-size:.78rem; color:var(--muted); margin-bottom:8px;">
+        <span th:text="${usuarioActual?.username}">usuario</span>
+        &nbsp;·&nbsp;
+        <span th:text="${rolActual}" style="color:var(--accent2);">ROL</span>
+      </div>
+      <a class="logout-btn" href="/logout"><span>🚪</span> Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="role-badge">🛡️ Vista Administrador / Gerente</div>
+      <h1 th:text="${tituloVentas}">Gestión de Ventas</h1>
+      <p>Panel completo · Todas las ventas · Todos los vendedores</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Monto Total</div>
+        <div class="kpi-value">$<span th:text="${#numbers.formatDecimal(kpiTotal, 1, 'COMMA', 2, 'POINT')}">0</span></div>
+        <div class="kpi-sub">Sin anuladas</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Facturado</div>
+        <div class="kpi-value">$<span th:text="${#numbers.formatDecimal(kpiFacturado, 1, 'COMMA', 2, 'POINT')}">0</span></div>
+        <div class="kpi-sub">Estado Facturada</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-label">Registradas</div>
+        <div class="kpi-value" th:text="${kpiRegistradas}">0</div>
+        <div class="kpi-sub">Pendiente facturar</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Facturadas</div>
+        <div class="kpi-value" th:text="${kpiFacturadas}">0</div>
+        <div class="kpi-sub">Completadas</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Anuladas</div>
+        <div class="kpi-value" th:text="${kpiAnuladas}">0</div>
+        <div class="kpi-sub">Canceladas</div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <span style="font-size:.9rem; color:var(--muted);">
+        <strong th:text="${ventas.size()}" style="color:var(--text);">0</strong> ventas encontradas
+      </span>
+      <a class="btn btn-primary" href="/ventas/nuevo">+ Nueva Venta</a>
+    </div>
+
+    <!-- FILTROS -->
+    <form th:action="@{/ventas}" method="get">
+      <div class="filters">
+        <div class="filter-group">
+          <label>Cliente</label>
+          <input type="text" name="cliente" th:value="${clienteFiltro}" placeholder="Buscar por cliente..."/>
+        </div>
+        <div class="filter-group">
+          <label>Estado</label>
+          <select name="estado">
+            <option value="">Todos</option>
+            <option value="Registrada" th:selected="${estado == 'Registrada'}">Registrada</option>
+            <option value="Facturada"  th:selected="${estado == 'Facturada'}">Facturada</option>
+            <option value="Anulada"    th:selected="${estado == 'Anulada'}">Anulada</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Vendedor</label>
+          <select name="vendedorId">
+            <option value="">Todos los vendedores</option>
+            <option th:each="v : ${vendedores}"
+                    th:value="${v.id}" th:text="${v.nombre}"
+                    th:selected="${vendedorId != null && vendedorId == v.id}"></option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Fecha inicio</label>
+          <input type="date" name="fechaInicio" th:value="${fechaInicio}"/>
+        </div>
+        <div class="filter-group">
+          <label>Fecha fin</label>
+          <input type="date" name="fechaFin" th:value="${fechaFin}"/>
+        </div>
+        <div class="filter-group" style="flex-direction:row; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="align-self:flex-end;">Filtrar</button>
+          <a th:href="@{/ventas}" class="btn btn-ghost" style="align-self:flex-end;">Limpiar</a>
+        </div>
+      </div>
+    </form>
+
+    <!-- TABLA -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Vendedor</th>
+            <th>Oportunidad</th>
+            <th>Monto</th>
+            <th>Método</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(ventas)}">
+            <td colspan="9">
+              <div class="empty-state">
+                <div class="icon">💰</div>
+                <p>No se encontraron ventas con los filtros aplicados.</p>
+              </div>
+            </td>
+          </tr>
+          <tr th:each="v : ${ventas}">
+            <td><strong th:text="${v.codigo}">VENT-001</strong></td>
+            <td th:text="${v.fechaVenta}">2026-01-01</td>
+            <td th:text="${v.cliente != null ? v.cliente.nombre : '—'}">Cliente</td>
+            <td th:text="${v.vendedor != null ? v.vendedor.nombre : '—'}">Vendedor</td>
+            <td th:text="${v.oportunidad != null ? v.oportunidad.nombre : '—'}">Oportunidad</td>
+            <td class="monto" th:text="${'$' + #numbers.formatDecimal(v.monto ?: 0, 1, 'COMMA', 2, 'POINT')}">$0</td>
+            <td th:text="${v.metodoPago != null ? v.metodoPago : '—'}">Efectivo</td>
+            <td>
+              <span th:if="${v.estado == 'Facturada'}"  class="badge badge-green"  th:text="${v.estado}"></span>
+              <span th:if="${v.estado == 'Registrada'}" class="badge badge-yellow" th:text="${v.estado}"></span>
+              <span th:if="${v.estado == 'Anulada'}"    class="badge badge-red"    th:text="${v.estado}"></span>
+              <span th:if="${v.estado != 'Facturada' && v.estado != 'Registrada' && v.estado != 'Anulada'}" class="badge badge-blue" th:text="${v.estado}"></span>
+            </td>
+            <td>
+              <div class="actions">
+                <a class="action-btn view" th:href="@{/ventas/detalle/{id}(id=${v.id})}">👁 Ver</a>
+                <a class="action-btn edit" th:href="@{/ventas/editar/{id}(id=${v.id})}">✏️ Editar</a>
+                <a class="action-btn del"
+                   th:href="@{/ventas/eliminar/{id}(id=${v.id})}"
+                   onclick="return confirm('¿Eliminar esta venta?')">🗑 Eliminar</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="summary-bar" th:if="${!#lists.isEmpty(ventas)}">
+        <span>Total en vista: <strong>$<span th:text="${#numbers.formatDecimal(totalVentas, 1, 'COMMA', 2, 'POINT')}">0</span></strong></span>
+        <span><strong th:text="${ventasRegistradas}">0</strong> registradas · <strong th:text="${ventasFacturadas}">0</strong> facturadas · <strong th:text="${ventasAnuladas}">0</strong> anuladas</span>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

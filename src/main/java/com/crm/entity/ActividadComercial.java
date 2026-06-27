@@ -69,6 +69,9 @@ public class ActividadComercial {
   }
 
   public Long getOportunidadId() {
+    if (oportunidadId == null && oportunidad != null) {
+      return oportunidad.getId();
+    }
     return oportunidadId;
   }
 
@@ -77,6 +80,9 @@ public class ActividadComercial {
   }
 
   public Long getVendedorId() {
+    if (vendedorId == null && vendedor != null) {
+      return vendedor.getId();
+    }
     return vendedorId;
   }
 

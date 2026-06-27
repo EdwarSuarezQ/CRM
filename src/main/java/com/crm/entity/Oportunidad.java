@@ -90,6 +90,9 @@ public class Oportunidad {
   }
 
   public Long getClienteId() {
+    if (clienteId == null && cliente != null) {
+      return cliente.getId();
+    }
     return clienteId;
   }
 
@@ -98,6 +101,9 @@ public class Oportunidad {
   }
 
   public Long getVendedorId() {
+    if (vendedorId == null && vendedor != null) {
+      return vendedor.getId();
+    }
     return vendedorId;
   }
 

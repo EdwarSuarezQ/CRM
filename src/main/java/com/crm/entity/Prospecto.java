@@ -96,6 +96,9 @@ public class Prospecto {
   }
 
   public Long getVendedorId() {
+    if (vendedorId == null && vendedor != null) {
+      return vendedor.getId();
+    }
     return vendedorId;
   }
 

@@ -75,6 +75,9 @@ public class Cliente {
   }
 
   public Long getVendedorId() {
+    if (vendedorId == null && vendedor != null) {
+      return vendedor.getId();
+    }
     return vendedorId;
   }
 

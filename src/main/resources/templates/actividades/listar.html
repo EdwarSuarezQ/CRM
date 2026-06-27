@@ -1,178 +1,380 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Listado de Actividades Comerciales</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 20px;
-      }
-      .dashboard {
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-      .header {
-        background-color: #2c3e50;
-        color: white;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav {
-        background-color: #34495e;
-        padding: 10px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav a {
-        color: white;
-        text-decoration: none;
-        margin-right: 20px;
-        padding: 5px 10px;
-      }
-      .nav a:hover {
-        background-color: #2c3e50;
-      }
-      .section {
-        background-color: #ecf0f1;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .section h2 {
-        margin-top: 0;
-        color: #2c3e50;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        background-color: white;
-      }
-      th {
-        background-color: #2c3e50;
-        color: white;
-        padding: 10px;
-        text-align: left;
-      }
-      td {
-        padding: 10px;
-        border-bottom: 1px solid #bdc3c7;
-      }
-      tr:nth-child(even) {
-        background-color: #f8f9fa;
-      }
-      a {
-        color: #3498db;
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      .filtros label {
-        display: inline-block;
-        margin-right: 15px;
-      }
-      .filtros input,
-      .filtros select {
-        max-width: 200px;
-      }
-    </style>
-  </head>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Actividades · CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #222636;
+      --border:   rgba(255,255,255,.08);
+      --accent:   #6c63ff;
+      --accent2:  #a78bfa;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --blue:     #3b82f6;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --radius:   14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  <body>
-    <div class="dashboard">
-      <div class="header">
-        <h1>Listado de Actividades Comerciales</h1>
-      </div>
+    /* Layout */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 24px 16px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; color: var(--accent2); margin-bottom: 32px; padding: 0 8px; }
+    .logo span { color: var(--text); }
+    .nav-section { font-size: .68rem; font-weight: 600; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .08em; padding: 0 8px; margin-bottom: 6px; margin-top: 18px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; text-decoration: none;
+      color: var(--muted); font-size: .88rem; font-weight: 500;
+      transition: all .2s; margin-bottom: 2px;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(108,99,255,.15); color: var(--accent2);
+    }
+    .nav-link .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .nav-bottom { margin-top: auto; }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; text-decoration: none;
+      color: var(--red); font-size: .88rem; font-weight: 500;
+      transition: all .2s; width: 100%;
+      background: transparent; border: none; cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,.12); }
 
-      <div class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/">Clientes</a>
-        <a href="/vendedores">Vendedores</a>
-        <a href="/prospectos">Prospectos</a>
-        <a href="/oportunidades">Oportunidades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/actividades/nuevo">Nueva Actividad</a>
-      </div>
+    /* Topnav (for vendors) */
+    .topnav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 28px; display: flex; align-items: center;
+      justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 99;
+    }
+    .nav-links { display: flex; gap: 4px; }
 
-      <div class="section filtros">
-        <h2>Filtros</h2>
-        <form th:action="@{/actividades}" method="get">
-          <label>Tipo:</label>
+    /* Main */
+    .main { flex: 1; padding: 32px; overflow-x: hidden; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 1.9rem; font-weight: 800; background: linear-gradient(135deg, #fff 30%, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-header p { color: var(--muted); margin-top: 4px; font-size: .9rem; }
+
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: .88rem; font-weight: 600; text-decoration: none; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #5a52e0; box-shadow: 0 4px 18px rgba(108,99,255,.4); }
+    .btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+    /* Filters */
+    .filters {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;
+      margin-bottom: 24px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .filter-group label { font-size: .75rem; color: var(--muted); font-weight: 500; }
+    .filter-group input,
+    .filter-group select {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 8px 12px;
+      font-size: .85rem; outline: none; min-width: 150px;
+      transition: border-color .2s;
+    }
+    .filter-group input:focus, .filter-group select:focus { border-color: var(--accent); }
+    .filter-group select option { background: var(--surface2); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .table-wrap table { width: 100%; border-collapse: collapse; }
+    .table-wrap thead th {
+      background: var(--surface2); color: var(--muted); font-size: .72rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+      padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .table-wrap tbody tr { transition: background .15s; }
+    .table-wrap tbody tr:hover { background: rgba(255,255,255,.03); }
+    .table-wrap tbody td { padding: 13px 16px; font-size: .87rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .table-wrap tbody tr:last-child td { border-bottom: none; }
+
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .action-btn {
+      padding: 5px 12px; border-radius: 7px; font-size: .78rem; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; transition: all .18s;
+    }
+    .action-btn:hover { background: var(--surface2); color: var(--text); }
+    .action-btn.edit:hover { border-color: var(--accent); color: var(--accent2); }
+    .action-btn.del:hover { border-color: var(--red); color: var(--red); background: rgba(239,68,68,.08); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+    /* Status badges */
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 20px;
+      font-size: .75rem; font-weight: 600;
+    }
+    .badge-llamada { background: rgba(59, 130, 246, .15); color: #93c5fd; }
+    .badge-visita { background: rgba(16, 185, 129, .15); color: #86efac; }
+    .badge-reunion { background: rgba(139, 92, 246, .15); color: #c4b5fd; }
+    .badge-correo { background: rgba(245, 158, 11, .15); color: #fcd34d; }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar for admins/managers -->
+<div class="layout" th:if="${puedeVerTodo}">
+  <nav class="sidebar">
+    <div class="logo">CRM <span>Pro</span></div>
+
+    <div class="nav-section">Principal</div>
+    <a class="nav-link" href="/dashboard"><span class="icon">📊</span> Dashboard</a>
+
+    <div class="nav-section">Comercial</div>
+    <a class="nav-link" href="/clientes"><span class="icon">👥</span> Clientes</a>
+    <a class="nav-link" href="/prospectos"><span class="icon">🔍</span> Prospectos</a>
+    <a class="nav-link" href="/oportunidades"><span class="icon">💡</span> Oportunidades</a>
+    <a class="nav-link" href="/ventas"><span class="icon">💰</span> Ventas</a>
+    <a class="nav-link active" href="/actividades"><span class="icon">📋</span> Actividades</a>
+
+    <div class="nav-section">Administración</div>
+    <a class="nav-link" href="/vendedores"><span class="icon">🧑‍💼</span> Vendedores</a>
+    <a class="nav-link" href="/reportes"><span class="icon">📈</span> Reportes</a>
+    <a class="nav-link" th:if="${esAdmin}" href="/usuarios"><span class="icon">🔑</span> Usuarios</a>
+    <a class="nav-link" th:if="${esAdmin}" href="/roles"><span class="icon">🛡️</span> Roles</a>
+
+    <div class="nav-bottom">
+      <a class="logout-btn" href="/logout"><span>🚪</span> Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>Actividades</h1>
+      <p>Gestiona tus actividades comerciales</p>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-size:.9rem; color:var(--muted);">
+        <strong th:text="${#lists.size(actividades)}" style="color:var(--text);">0</strong> actividades encontradas
+      </span>
+      <a class="btn btn-primary" href="/actividades/nuevo">+ Nueva Actividad</a>
+    </div>
+
+    <form th:action="@{/actividades}" method="get">
+      <div class="filters">
+        <div class="filter-group">
+          <label>Tipo</label>
           <select name="tipo">
             <option value="">Todos</option>
             <option value="Llamada" th:selected="${tipo == 'Llamada'}">Llamada</option>
             <option value="Visita" th:selected="${tipo == 'Visita'}">Visita</option>
-            <option value="Reunión" th:selected="${tipo == 'Reunión'}">Reunión</option>
+            <option value="Reunion" th:selected="${tipo == 'Reunion'}">Reunión</option>
             <option value="Correo" th:selected="${tipo == 'Correo'}">Correo</option>
           </select>
-
-          <label>Vendedor:</label>
+        </div>
+        <div class="filter-group">
+          <label>Vendedor</label>
           <select name="vendedorId">
-            <option value="">Todos</option>
-            <option th:each="vendedor : ${vendedores}" 
-                    th:value="${vendedor.id}" 
-                    th:selected="${vendedorId != null && vendedorId == vendedor.id}">
-              <span th:text="${vendedor.nombre}"></span>
-            </option>
+            <option value="">Todos los vendedores</option>
+            <option th:each="vendedor : ${vendedores}"
+                    th:value="${vendedor.id}" th:text="${vendedor.nombre}"
+                    th:selected="${vendedorId != null && vendedorId == vendedor.id}"></option>
           </select>
-
-          <label>Fecha Inicio:</label>
-          <input type="datetime-local" name="fechaInicio" th:value="${fechaInicio}" />
-
-          <label>Fecha Fin:</label>
-          <input type="datetime-local" name="fechaFin" th:value="${fechaFin}" />
-
-          <br /><br />
-
-          <button type="submit">Filtrar</button>
-          <a th:href="@{/actividades}">Limpiar</a>
-        </form>
+        </div>
+        <div class="filter-group">
+          <label>Fecha Inicio</label>
+          <input type="date" name="fechaInicio" th:value="${fechaInicio}"/>
+        </div>
+        <div class="filter-group">
+          <label>Fecha Fin</label>
+          <input type="date" name="fechaFin" th:value="${fechaFin}"/>
+        </div>
+        <div class="filter-group" style="flex-direction:row; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="align-self:flex-end;">Filtrar</button>
+          <a th:href="@{/actividades}" class="btn btn-ghost" style="align-self:flex-end;">Limpiar</a>
+        </div>
       </div>
+    </form>
 
-      <div class="section">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Tipo</th>
-              <th>Descripción</th>
-              <th>Fecha</th>
-              <th>Resultado</th>
-              <th>Oportunidad</th>
-              <th>Vendedor</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr th:each="actividad : ${actividades}">
-              <td th:text="${actividad.id}"></td>
-              <td th:text="${actividad.tipo}"></td>
-              <td th:text="${actividad.descripcion}"></td>
-              <td th:text="${actividad.fecha}"></td>
-              <td th:text="${actividad.resultado}"></td>
-              <td th:text="${actividad.oportunidad != null ? actividad.oportunidad.nombre : 'Sin asignar'}"></td>
-              <td th:text="${actividad.vendedor != null ? actividad.vendedor.nombre : 'Sin asignar'}"></td>
-
-              <td>
-                <a th:href="@{/actividades/editar/{id}(id=${actividad.id})}"> Editar </a>
-
-                |
-
-                <a
-                  th:href="@{/actividades/eliminar/{id}(id=${actividad.id})}"
-                  onclick="return confirm('¿Está seguro de eliminar esta actividad?');"
-                >
-                  Eliminar
-                </a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th>Descripción</th>
+            <th>Fecha</th>
+            <th>Resultado</th>
+            <th>Oportunidad</th>
+            <th>Vendedor</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(actividades)}">
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="icon">📋</div>
+                <p>No se encontraron actividades con los filtros aplicados.</p>
+              </div>
+            </td>
+          </tr>
+          <tr th:each="actividad : ${actividades}">
+            <td><strong th:text="${actividad.id}">1</strong></td>
+            <td>
+              <span class="badge"
+                    th:classappend="${actividad.tipo == 'Llamada' ? ' badge-llamada' :
+                                      actividad.tipo == 'Visita' ? ' badge-visita' :
+                                      actividad.tipo == 'Reunion' ? ' badge-reunion' :
+                                      actividad.tipo == 'Correo' ? ' badge-correo' : ''}"
+                    th:text="${actividad.tipo}">Llamada</span>
+            </td>
+            <td th:text="${actividad.descripcion}">Descripción</td>
+            <td th:text="${actividad.fecha}">2026-01-01 10:00</td>
+            <td th:text="${actividad.resultado}">Resultado</td>
+            <td th:text="${actividad.oportunidad != null ? actividad.oportunidad.nombre : 'Sin oportunidad'}">Oportunidad</td>
+            <td th:text="${actividad.vendedor != null ? actividad.vendedor.nombre : 'Sin vendedor'}">Vendedor</td>
+            <td>
+              <div class="actions">
+                <a class="action-btn edit" th:href="@{/actividades/editar/{id}(id=${actividad.id})}">✏️ Editar</a>
+                <a class="action-btn del"
+                   th:href="@{/actividades/eliminar/{id}(id=${actividad.id})}"
+                   onclick="return confirm('¿Está seguro de eliminar esta actividad?');">🗑️ Eliminar</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  </body>
+  </main>
+</div>
+
+<!-- Topnav for vendors -->
+<div th:if="${esVendedor}">
+  <nav class="topnav">
+    <div class="logo">CRM <span>Pro</span></div>
+    <div class="nav-links">
+      <a class="nav-link" href="/dashboard">Dashboard</a>
+      <a class="nav-link" href="/clientes">Clientes</a>
+      <a class="nav-link" href="/prospectos">Prospectos</a>
+      <a class="nav-link" href="/oportunidades">Oportunidades</a>
+      <a class="nav-link" href="/ventas">Ventas</a>
+      <a class="nav-link active" href="/actividades">Actividades</a>
+    </div>
+    <a class="logout-btn" href="/logout">Salir</a>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>Mis Actividades</h1>
+      <p>Gestiona tus actividades comerciales</p>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-size:.9rem; color:var(--muted);">
+        <strong th:text="${#lists.size(actividades)}" style="color:var(--text);">0</strong> actividades encontradas
+      </span>
+      <a class="btn btn-primary" href="/actividades/nuevo">+ Nueva Actividad</a>
+    </div>
+
+    <form th:action="@{/actividades}" method="get">
+      <div class="filters">
+        <div class="filter-group">
+          <label>Tipo</label>
+          <select name="tipo">
+            <option value="">Todos</option>
+            <option value="Llamada" th:selected="${tipo == 'Llamada'}">Llamada</option>
+            <option value="Visita" th:selected="${tipo == 'Visita'}">Visita</option>
+            <option value="Reunion" th:selected="${tipo == 'Reunion'}">Reunión</option>
+            <option value="Correo" th:selected="${tipo == 'Correo'}">Correo</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Fecha Inicio</label>
+          <input type="date" name="fechaInicio" th:value="${fechaInicio}"/>
+        </div>
+        <div class="filter-group">
+          <label>Fecha Fin</label>
+          <input type="date" name="fechaFin" th:value="${fechaFin}"/>
+        </div>
+        <div class="filter-group" style="flex-direction:row; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="align-self:flex-end;">Filtrar</button>
+          <a th:href="@{/actividades}" class="btn btn-ghost" style="align-self:flex-end;">Limpiar</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th>Descripción</th>
+            <th>Fecha</th>
+            <th>Resultado</th>
+            <th>Oportunidad</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(actividades)}">
+            <td colspan="7">
+              <div class="empty-state">
+                <div class="icon">📋</div>
+                <p>No se encontraron actividades con los filtros aplicados.</p>
+              </div>
+            </td>
+          </tr>
+          <tr th:each="actividad : ${actividades}">
+            <td><strong th:text="${actividad.id}">1</strong></td>
+            <td>
+              <span class="badge"
+                    th:classappend="${actividad.tipo == 'Llamada' ? ' badge-llamada' :
+                                      actividad.tipo == 'Visita' ? ' badge-visita' :
+                                      actividad.tipo == 'Reunion' ? ' badge-reunion' :
+                                      actividad.tipo == 'Correo' ? ' badge-correo' : ''}"
+                    th:text="${actividad.tipo}">Llamada</span>
+            </td>
+            <td th:text="${actividad.descripcion}">Descripción</td>
+            <td th:text="${actividad.fecha}">2026-01-01 10:00</td>
+            <td th:text="${actividad.resultado}">Resultado</td>
+            <td th:text="${actividad.oportunidad != null ? actividad.oportunidad.nombre : 'Sin oportunidad'}">Oportunidad</td>
+            <td>
+              <div class="actions">
+                <a class="action-btn edit" th:href="@{/actividades/editar/{id}(id=${actividad.id})}">✏️ Editar</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
 </html>

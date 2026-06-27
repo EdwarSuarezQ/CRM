@@ -1,0 +1,274 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${tituloFormulario}">Nueva Venta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #222636;
+      --border:   rgba(255,255,255,.08);
+      --accent:   #6c63ff;
+      --accent2:  #a78bfa;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --blue:     #3b82f6;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --radius:   14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ---- TOP NAV ---- */
+    .top-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-nav .logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent2);
+    }
+    .top-nav .logo span { color: var(--text); }
+    .top-nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .top-nav-link {
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 500;
+      transition: all .2s;
+    }
+    .top-nav-link:hover, .top-nav-link.active {
+      background: rgba(108,99,255,.15);
+      color: var(--accent2);
+    }
+    .top-nav-user {
+      display: flex; align-items: center; gap: 12px;
+      font-size: .88rem;
+    }
+    .top-nav-user .username { color: var(--text); }
+    .top-nav-user .role { color: var(--accent2); }
+    .logout-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; text-decoration: none;
+      color: var(--red); font-size: .88rem; font-weight: 500;
+      transition: all .2s; background: transparent; border: none; cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,.12); }
+
+    /* ---- MAIN ---- */
+    .main { padding: 32px; max-width: 800px; margin: 0 auto; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 1.9rem; font-weight: 800; background: linear-gradient(135deg, #fff 30%, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-header p { color: var(--muted); margin-top: 4px; font-size: .9rem; }
+
+    /* ---- TOOLBAR ---- */
+    .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-size: .88rem; font-weight: 600; text-decoration: none; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #5a52e0; box-shadow: 0 4px 18px rgba(108,99,255,.4); }
+    .btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ---- FORM CARD ---- */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+    .form-label {
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .form-input, .form-select, .form-textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+    }
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* ---- ALERT BOX ---- */
+    .alert-box {
+      background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3);
+      color: var(--red); border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+    }
+    .alert-box h2 { font-size: 1.1rem; margin-bottom: 8px; }
+    .alert-box p { font-size: .9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <div class="logo">CRM <span>Pro</span></div>
+    <div class="top-nav-links">
+      <a class="top-nav-link" href="/dashboard">📊 Dashboard</a>
+      <a class="top-nav-link" href="/">👥 Clientes</a>
+      <a class="top-nav-link" href="/prospectos">🔍 Prospectos</a>
+      <a class="top-nav-link" href="/oportunidades">💡 Oportunidades</a>
+      <a class="top-nav-link active" href="/ventas">💰 Ventas</a>
+      <a class="top-nav-link" th:if="${puedeVerTodo}" href="/vendedores">🧑‍💼 Vendedores</a>
+      <a class="top-nav-link" th:if="${puedeVerTodo}" href="/reportes">📈 Reportes</a>
+      <a class="top-nav-link" th:if="${esAdmin}" href="/usuarios">🔑 Usuarios</a>
+    </div>
+    <div class="top-nav-user">
+      <span class="username" th:text="${usuarioActual?.username}">usuario</span>
+      <span class="role" th:text="'· ' + ${rolActual}">· Rol</span>
+      <a class="logout-btn" href="/logout">🚪 Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <h1 th:text="${tituloFormulario}">Nueva Venta</h1>
+    </div>
+
+    <div class="toolbar">
+      <a class="btn btn-ghost" href="/ventas">← Volver a Ventas</a>
+    </div>
+
+    <div class="alert-box" th:if="${esVendedor and (usuarioActual == null or usuarioActual.vendedor == null)}">
+      <h2>Cuenta sin vendedor asociado</h2>
+      <p>Tu usuario tiene rol vendedor, pero todavía no está asociado a un registro de vendedor.</p>
+    </div>
+
+    <div class="form-card" th:if="${!(esVendedor and (usuarioActual == null or usuarioActual.vendedor == null))}">
+      <form th:action="@{/ventas/guardar}" th:object="${venta}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="codigo">Código</label>
+            <input class="form-input" type="text" th:field="*{codigo}" id="codigo" placeholder="Ej: VNT-2026-001" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fechaVenta">Fecha de Venta *</label>
+            <input class="form-input" type="date" th:field="*{fechaVenta}" id="fechaVenta" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="oportunidadId">Oportunidad Vinculada</label>
+            <select class="form-select" th:field="*{oportunidadId}" id="oportunidadId">
+              <option value="">Sin oportunidad</option>
+              <option th:each="op : ${oportunidades}"
+                      th:value="${op.id}"
+                      th:text="${op.nombre + ' - $' + #numbers.formatDecimal(op.monto ?: 0, 1, 'COMMA', 2, 'POINT')}"></option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="clienteId">Cliente</label>
+            <select class="form-select" th:field="*{clienteId}" id="clienteId">
+              <option value="">Sin cliente</option>
+              <option th:each="c : ${clientes}"
+                      th:value="${c.id}"
+                      th:text="${c.nombre}"></option>
+            </select>
+          </div>
+
+          <div class="form-group" th:if="${puedeVerTodo}">
+            <label class="form-label" for="vendedorId">Vendedor</label>
+            <select class="form-select" th:field="*{vendedorId}" id="vendedorId">
+              <option value="">Sin vendedor</option>
+              <option th:each="vend : ${vendedores}"
+                      th:value="${vend.id}"
+                      th:text="${vend.nombre}"></option>
+            </select>
+          </div>
+
+          <input th:if="${esVendedor}" type="hidden" th:field="*{vendedorId}" />
+
+          <div class="form-group">
+            <label class="form-label" for="monto">Monto *</label>
+            <input class="form-input" type="number" step="0.01" min="0" th:field="*{monto}" id="monto" placeholder="0.00" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="metodoPago">Método de Pago</label>
+            <select class="form-select" th:field="*{metodoPago}" id="metodoPago">
+              <option value="">No definido</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Crédito">Crédito</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="estado">Estado *</label>
+            <select class="form-select" th:field="*{estado}" id="estado" required>
+              <option value="Registrada">Registrada</option>
+              <option value="Facturada">Facturada</option>
+              <option value="Anulada" th:if="${puedeVerTodo}">Anulada</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="observaciones">Observaciones</label>
+            <textarea class="form-textarea" th:field="*{observaciones}" id="observaciones" placeholder="Agrega observaciones adicionales..."></textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+          <button type="submit" class="btn btn-primary">💾 Guardar Venta</button>
+          <a href="/ventas" class="btn btn-ghost">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+</body>
+</html>

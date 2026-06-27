@@ -28,6 +28,10 @@ public class SecurityConfig {
       .authorizeHttpRequests(auth -> auth
         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
         .requestMatchers("/login").permitAll()
+        .requestMatchers("/usuarios/**", "/roles/**").hasRole("ADMIN")
+        .requestMatchers("/vendedores/**", "/reportes/**").hasAnyRole("ADMIN", "GERENTE")
+        .requestMatchers("/ventas/eliminar/**").hasAnyRole("ADMIN", "GERENTE")
+        .requestMatchers("/ventas/**").hasAnyRole("ADMIN", "GERENTE", "VENDEDOR")
         .anyRequest().authenticated()
       )
       .formLogin(form -> form

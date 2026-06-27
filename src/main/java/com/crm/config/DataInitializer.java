@@ -2,8 +2,10 @@ package com.crm.config;
 
 import com.crm.entity.Rol;
 import com.crm.entity.Usuario;
+import com.crm.entity.Vendedor;
 import com.crm.service.RolService;
 import com.crm.service.UsuarioService;
+import com.crm.service.VendedorService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,8 +14,10 @@ import org.springframework.context.annotation.Configuration;
 public class DataInitializer {
 
   @Bean
-  CommandLineRunner init(RolService rolService, UsuarioService usuarioService) {
+  CommandLineRunner init(RolService rolService, UsuarioService usuarioService, VendedorService vendedorService) {
     return args -> {
+      Vendedor vendedorDemo = buscarOCrearVendedorDemo(vendedorService);
+
       if (rolService.listarTodos().isEmpty()) {
         Rol admin = new Rol();
         admin.setNombre("ADMIN");
@@ -37,6 +41,7 @@ public class DataInitializer {
         user2.setUsername("vendedor");
         user2.setPassword("vendedor");
         user2.setRol(vendedor);
+        user2.setVendedor(vendedorDemo);
         usuarioService.guardar(user2);
 
         Usuario user3 = new Usuario();
@@ -45,6 +50,26 @@ public class DataInitializer {
         user3.setRol(gerente);
         usuarioService.guardar(user3);
       }
+
+      Usuario usuarioVendedor = usuarioService.buscarPorUsername("vendedor");
+      if (usuarioVendedor != null && usuarioVendedor.getVendedor() == null) {
+        usuarioVendedor.setVendedor(vendedorDemo);
+        usuarioService.guardar(usuarioVendedor);
+      }
     };
+  }
+
+  private Vendedor buscarOCrearVendedorDemo(VendedorService vendedorService) {
+    Vendedor vendedor = vendedorService.buscarPorCorreo("vendedor@crm.local");
+    if (vendedor != null) {
+      return vendedor;
+    }
+
+    vendedor = new Vendedor();
+    vendedor.setNombre("Vendedor Demo");
+    vendedor.setCorreo("vendedor@crm.local");
+    vendedor.setTelefono("3000000000");
+    vendedor.setEstado("Activo");
+    return vendedorService.guardar(vendedor);
   }
 }
