@@ -1,6 +1,5 @@
 package com.crm.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,12 +12,30 @@ public class ClienteService {
   @Autowired
   private ClienteRepository clienteRepository;
 
+  @Autowired
+  private VendedorService vendedorService;
+
   public List<Cliente> listarTodos() {
     return clienteRepository.findAll();
   }
 
   public Cliente guardar(Cliente cliente) {
     return clienteRepository.save(cliente);
+  }
+
+  public Cliente guardar(Cliente cliente, Long vendedorId) {
+    cliente.setVendedor(vendedorId != null ? vendedorService.buscarPorId(vendedorId) : null);
+    return clienteRepository.save(cliente);
+  }
+
+  public Cliente guardarConvertido(Cliente cliente, Long vendedorId, Long prospectoOrigenId,
+      ProspectoService prospectoService) {
+    cliente.setVendedor(vendedorId != null ? vendedorService.buscarPorId(vendedorId) : null);
+    Cliente guardado = clienteRepository.save(cliente);
+    if (prospectoOrigenId != null) {
+      prospectoService.eliminar(prospectoOrigenId);
+    }
+    return guardado;
   }
 
   public Cliente buscarPorId(Long id) {
@@ -29,40 +46,10 @@ public class ClienteService {
     clienteRepository.deleteById(id);
   }
 
-  public List<Cliente> buscarPorNombre(String nombre) {
-    if (nombre == null || nombre.isBlank()) return listarTodos();
-    String termino = "%" + nombre.toLowerCase() + "%";
-    List<Cliente> todos = listarTodos();
-    List<Cliente> resultado = new ArrayList<>();
-    for (Cliente c : todos) {
-      if (c.getNombre() != null && c.getNombre().toLowerCase().contains(nombre.toLowerCase())) {
-        resultado.add(c);
-      }
-    }
-    return resultado;
-  }
-
-  public List<Cliente> buscarPorEstado(String estado) {
-    if (estado == null || estado.isBlank()) return listarTodos();
-    List<Cliente> todos = listarTodos();
-    List<Cliente> resultado = new ArrayList<>();
-    for (Cliente c : todos) {
-      if (estado.equals(c.getEstado())) {
-        resultado.add(c);
-      }
-    }
-    return resultado;
-  }
-
-  public List<Cliente> buscarPorVendedor(Long vendedorId) {
-    if (vendedorId == null) return listarTodos();
-    List<Cliente> todos = listarTodos();
-    List<Cliente> resultado = new ArrayList<>();
-    for (Cliente c : todos) {
-      if (c.getVendedor() != null && c.getVendedor().getId().equals(vendedorId)) {
-        resultado.add(c);
-      }
-    }
-    return resultado;
+  public List<Cliente> buscar(String nombre, String estado, Long vendedorId) {
+    return clienteRepository.buscar(
+        (nombre != null && !nombre.isBlank()) ? nombre : null,
+        (estado != null && !estado.isBlank()) ? estado : null,
+        vendedorId);
   }
 }

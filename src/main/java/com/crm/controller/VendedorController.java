@@ -1,9 +1,10 @@
 package com.crm.controller;
 
-import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,21 +24,7 @@ public class VendedorController {
       @RequestParam(value = "nombre", required = false) String nombre,
       @RequestParam(value = "estado", required = false) String estado,
       Model model) {
-    List<Vendedor> vendedores = vendedorService.listarTodos();
-
-    if (nombre != null && !nombre.isBlank()) {
-      vendedores = vendedores.stream()
-          .filter(v -> v.getNombre() != null && v.getNombre().toLowerCase().contains(nombre.toLowerCase()))
-          .toList();
-    }
-
-    if (estado != null && !estado.isBlank()) {
-      vendedores = vendedores.stream()
-          .filter(v -> estado.equals(v.getEstado()))
-          .toList();
-    }
-
-    model.addAttribute("vendedores", vendedores);
+    model.addAttribute("vendedores", vendedorService.buscar(nombre, estado));
     model.addAttribute("nombre", nombre);
     model.addAttribute("estado", estado);
     return "vendedores/listar";
@@ -50,15 +37,20 @@ public class VendedorController {
   }
 
   @PostMapping("/vendedores/guardar")
-  public String guardarVendedor(@ModelAttribute Vendedor vendedor) {
+  public String guardarVendedor(
+      @Valid @ModelAttribute Vendedor vendedor,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      return "vendedores/formulario";
+    }
     vendedorService.guardar(vendedor);
     return "redirect:/vendedores";
   }
 
   @GetMapping("/vendedores/editar/{id}")
   public String editarVendedor(@PathVariable Long id, Model model) {
-    Vendedor vendedor = vendedorService.buscarPorId(id);
-    model.addAttribute("vendedor", vendedor);
+    model.addAttribute("vendedor", vendedorService.buscarPorId(id));
     return "vendedores/formulario";
   }
 

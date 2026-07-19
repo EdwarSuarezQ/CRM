@@ -1,130 +1,50 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Listado de Roles</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 20px;
-      }
-      .dashboard {
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-      .header { background-color: #2c3e50; color: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-      .header h1 { margin: 0; }
-      .header-user { font-size: 0.9em; display: flex; align-items: center; gap: 12px; }
-      .btn-logout { background-color: #e74c3c; color: white; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 0.85em; font-weight: bold; }
-      .btn-logout:hover { background-color: #c0392b; text-decoration: none; }
-      .nav {
-        background-color: #34495e;
-        padding: 10px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav a {
-        color: white;
-        text-decoration: none;
-        margin-right: 20px;
-        padding: 5px 10px;
-      }
-      .nav a:hover {
-        background-color: #2c3e50;
-      }
-      .section {
-        background-color: #ecf0f1;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .section h2 {
-        margin-top: 0;
-        color: #2c3e50;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        background-color: white;
-      }
-      th {
-        background-color: #2c3e50;
-        color: white;
-        padding: 10px;
-        text-align: left;
-      }
-      td {
-        padding: 10px;
-        border-bottom: 1px solid #bdc3c7;
-      }
-      tr:nth-child(even) {
-        background-color: #f8f9fa;
-      }
-      a { color: #3498db; text-decoration: none; }
-      a:hover { text-decoration: underline; }
-      .dropdown { position: relative; display: inline-block; }
-      .dropdown-btn { cursor: pointer; font-size: 0.9em; }
-      .dropdown-menu { display: none; position: absolute; right: 0; z-index: 100; background-color: white; min-width: 150px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 4px; overflow: hidden; }
-      .dropdown-menu a { display: block; padding: 8px 14px; color: #2c3e50; text-decoration: none; font-size: 0.88em; border-bottom: 1px solid #f0f0f0; }
-      .dropdown-menu a:last-child { border-bottom: none; }
-      .dropdown-menu a:hover { background-color: #ecf0f1; }
-      .dropdown-menu a.danger { color: #e74c3c; }
-      .dropdown:hover .dropdown-menu { display: block; }
-    </style>
-  </head>
-
-  <body>
-    <div class="dashboard">
-      <div class="header">
-        <h1>Listado de Roles</h1>
-        <div class="header-user" sec:authorize="isAuthenticated()">
-          <span>Hola, <strong sec:authentication="name">usuario</strong></span>
-          <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" th:href="@{/css/output.css}" />
+  <title>Roles - CRM</title>
+</head>
+<body>
+  <div th:replace="~{fragments/nav :: nav}"></div>
+  <main class="ml-64 min-h-screen p-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div><h1 class="text-2xl font-bold text-gray-900">Roles</h1><p class="text-sm text-gray-500 mt-1">Gestión de roles del sistema</p></div>
+        <a th:href="@{/roles/nuevo}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg> Nuevo Rol</a>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-gray-50 border-b border-gray-200">
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">ID</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Nombre</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="rol : ${roles}" class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="py-3 px-4" th:text="${rol.id}"></td>
+                <td class="py-3 px-4 font-medium" th:text="${rol.nombre}"></td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <a th:href="@{/roles/editar/{id}(id=${rol.id})}" title="Editar" class="inline-flex items-center justify-center w-8 h-8 text-blue-600 hover:text-blue-800 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></a>
+                    <a th:href="@{/roles/eliminar/{id}(id=${rol.id})}" title="Eliminar" class="inline-flex items-center justify-center w-8 h-8 text-red-600 hover:text-red-800 transition-colors" onclick="return confirm('¿Eliminar este rol?')"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(roles)}">
+                <td colspan="3" class="text-center py-8 text-gray-400">No hay roles registrados</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/">Clientes</a>
-        <a href="/prospectos">Prospectos</a>
-        <a href="/oportunidades">Oportunidades</a>
-        <a href="/actividades">Actividades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/vendedores">Vendedores</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles/nuevo">Nuevo Rol</a>
-      </div>
-
-      <div class="section">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr th:each="rol : ${roles}">
-              <td th:text="${rol.id}"></td>
-              <td th:text="${rol.nombre}"></td>
-
-              <td>
-                <div class="dropdown">
-                  <button class="dropdown-btn">Acciones ▾</button>
-                  <div class="dropdown-menu">
-                    <a th:href="@{/roles/editar/{id}(id=${rol.id})}">Editar</a>
-                    <a th:href="@{/roles/eliminar/{id}(id=${rol.id})}"
-                       class="danger"
-                       onclick="return confirm('¿Eliminar este rol?');">Eliminar</a>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </div>
-  </body>
+  </main>
+</body>
 </html>
+

@@ -1,9 +1,10 @@
 package com.crm.controller;
 
-import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,8 +20,7 @@ public class RolController {
 
   @GetMapping("/roles")
   public String listarRoles(Model model) {
-    List<Rol> roles = rolService.listarTodos();
-    model.addAttribute("roles", roles);
+    model.addAttribute("roles", rolService.listarTodos());
     return "roles/listar";
   }
 
@@ -31,15 +31,20 @@ public class RolController {
   }
 
   @PostMapping("/roles/guardar")
-  public String guardarRol(@ModelAttribute Rol rol) {
+  public String guardarRol(
+      @Valid @ModelAttribute Rol rol,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      return "roles/formulario";
+    }
     rolService.guardar(rol);
     return "redirect:/roles";
   }
 
   @GetMapping("/roles/editar/{id}")
   public String editarRol(@PathVariable Long id, Model model) {
-    Rol rol = rolService.buscarPorId(id);
-    model.addAttribute("rol", rol);
+    model.addAttribute("rol", rolService.buscarPorId(id));
     return "roles/formulario";
   }
 

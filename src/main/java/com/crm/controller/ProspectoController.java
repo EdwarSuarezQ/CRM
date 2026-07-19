@@ -1,12 +1,12 @@
 package com.crm.controller;
 
+import jakarta.validation.Valid;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.crm.util.FechaUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,43 +34,10 @@ public class ProspectoController {
       @RequestParam(value = "fechaFin", required = false) String fechaFin,
       Model model) {
 
-    List<Prospecto> prospectos = prospectoService.listarTodos();
+    LocalDate inicio = FechaUtils.parsear(fechaInicio);
+    LocalDate fin = FechaUtils.parsear(fechaFin);
 
-    if (nombre != null && !nombre.isBlank()) {
-      prospectos = prospectos.stream()
-          .filter(p -> p.getNombre() != null && p.getNombre().toLowerCase().contains(nombre.toLowerCase()))
-          .toList();
-    }
-
-    if (estado != null && !estado.isBlank()) {
-      prospectos = prospectos.stream()
-          .filter(p -> estado.equals(p.getEstado()))
-          .toList();
-    }
-
-    if (vendedorId != null) {
-      prospectos = prospectos.stream()
-          .filter(p -> vendedorId.equals(p.getVendedorId()))
-          .toList();
-    }
-
-    if (fechaInicio != null && !fechaInicio.isBlank()) {
-      LocalDate inicio = LocalDate.parse(fechaInicio);
-      LocalDateTime inicioDt = inicio.atStartOfDay();
-      prospectos = prospectos.stream()
-          .filter(p -> p.getFechaContacto() != null && !p.getFechaContacto().isBefore(inicio))
-          .toList();
-    }
-
-    if (fechaFin != null && !fechaFin.isBlank()) {
-      LocalDate fin = LocalDate.parse(fechaFin);
-      LocalDateTime finDt = fin.atTime(LocalTime.MAX);
-      prospectos = prospectos.stream()
-          .filter(p -> p.getFechaContacto() != null && !p.getFechaContacto().isAfter(fin))
-          .toList();
-    }
-
-    model.addAttribute("prospectos", prospectos);
+    model.addAttribute("prospectos", prospectoService.buscar(nombre, estado, vendedorId, inicio, fin));
     model.addAttribute("nombre", nombre);
     model.addAttribute("estado", estado);
     model.addAttribute("vendedorId", vendedorId);
@@ -88,20 +55,21 @@ public class ProspectoController {
   }
 
   @PostMapping("/prospectos/guardar")
-  public String guardarProspecto(@ModelAttribute Prospecto prospecto) {
-    if (prospecto.getVendedorId() != null) {
-      prospecto.setVendedor(vendedorService.buscarPorId(prospecto.getVendedorId()));
-    } else {
-      prospecto.setVendedor(null);
+  public String guardarProspecto(
+      @Valid @ModelAttribute Prospecto prospecto,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      model.addAttribute("vendedores", vendedorService.listarTodos());
+      return "prospectos/formulario";
     }
-    prospectoService.guardar(prospecto);
+    prospectoService.guardar(prospecto, prospecto.getVendedorId());
     return "redirect:/prospectos";
   }
 
   @GetMapping("/prospectos/editar/{id}")
   public String editarProspecto(@PathVariable Long id, Model model) {
-    Prospecto prospecto = prospectoService.buscarPorId(id);
-    model.addAttribute("prospecto", prospecto);
+    model.addAttribute("prospecto", prospectoService.buscarPorId(id));
     model.addAttribute("vendedores", vendedorService.listarTodos());
     return "prospectos/formulario";
   }
@@ -114,9 +82,7 @@ public class ProspectoController {
 
   @GetMapping("/prospectos/convertir/{id}")
   public String convertirACliente(@PathVariable Long id) {
-    Prospecto prospecto = prospectoService.buscarPorId(id);
-    if (prospecto != null) {
-      // No eliminar aquí — el prospecto se elimina solo si el usuario guarda el cliente
+    if (prospectoService.buscarPorId(id) != null) {
       return "redirect:/nuevo?prospectoId=" + id;
     }
     return "redirect:/prospectos";

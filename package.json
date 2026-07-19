@@ -1,0 +1,28 @@
+{
+  "name": "crm",
+  "version": "1.0.0",
+  "description": "Plataforma web CRM desarrollada como proyecto académico para la materia Electiva Profesional 1, orientada a la gestión comercial de clientes, prospectos, oportunidades de venta y seguimiento de vendedores. El sistema permite a las empresas administrar su ciclo comercial completo, desde la captación de prospectos hasta el cierre de ventas, con reportes y dashboards de seguimiento por vendedor.",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "npx --yes @tailwindcss/cli -i src/main/resources/static/css/input.css -o src/main/resources/static/css/output.css",
+    "watch:css": "npx --yes @tailwindcss/cli -i src/main/resources/static/css/input.css -o src/main/resources/static/css/output.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EdwarSuarezQ/CRM.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/EdwarSuarezQ/CRM/issues"
+  },
+  "homepage": "https://github.com/EdwarSuarezQ/CRM#readme",
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "autoprefixer": "^10.5.4",
+    "postcss": "^8.5.19",
+    "tailwindcss": "^4.3.3"
+  }
+}

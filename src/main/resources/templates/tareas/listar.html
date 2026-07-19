@@ -1,0 +1,91 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" th:href="@{/css/output.css}" />
+  <title>Tareas - CRM</title>
+</head>
+<body>
+  <div th:replace="~{fragments/nav :: nav}"></div>
+  <main class="ml-64 min-h-screen p-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div><h1 class="text-2xl font-bold text-gray-900">Tareas</h1><p class="text-sm text-gray-500 mt-1">Gestión de tareas pendientes</p></div>
+        <a th:href="@{/tareas/nuevo}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg> Nueva Tarea</a>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <h2 class="text-sm font-semibold text-gray-900 mb-4">Filtros</h2>
+        <form th:action="@{/tareas}" method="get" class="flex flex-wrap gap-4 items-end">
+          <label class="flex flex-col text-sm text-gray-600">Estado:
+            <select name="estado" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="">Todos</option>
+              <option value="Pendiente" th:selected="${estado == 'Pendiente'}">Pendiente</option>
+              <option value="En progreso" th:selected="${estado == 'En progreso'}">En progreso</option>
+              <option value="Completada" th:selected="${estado == 'Completada'}">Completada</option>
+            </select>
+          </label>
+          <label class="flex flex-col text-sm text-gray-600">Prioridad:
+            <select name="prioridad" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="">Todas</option>
+              <option value="Alta" th:selected="${prioridad == 'Alta'}">Alta</option>
+              <option value="Media" th:selected="${prioridad == 'Media'}">Media</option>
+              <option value="Baja" th:selected="${prioridad == 'Baja'}">Baja</option>
+            </select>
+          </label>
+          <label class="flex flex-col text-sm text-gray-600">Vendedor:
+            <select name="vendedorId" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="">Todos</option>
+              <option th:each="v : ${vendedores}" th:value="${v.id}" th:text="${v.nombre}" th:selected="${vendedorId == v.id}"></option>
+            </select>
+          </label>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Filtrar</button>
+        </form>
+      </div>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-gray-50 border-b border-gray-200">
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Título</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Prioridad</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Estado</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Vencimiento</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Vendedor</th>
+                <th class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="t : ${tareas}" class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="py-3 px-4" th:text="${t.titulo}"></td>
+                <td class="py-3 px-4">
+                  <span th:text="${t.prioridad}"
+                        th:class="${t.prioridad == 'Alta'} ? 'bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-medium' : (t.prioridad == 'Media' ? 'bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-xs font-medium' : 'bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium')"></span>
+                </td>
+                <td class="py-3 px-4">
+                  <span th:text="${t.estado}"
+                        th:class="${t.estado == 'Pendiente' or t.estado == 'En progreso'} ? 'bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full text-xs font-medium' : 'bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium'"></span>
+                </td>
+                <td class="py-3 px-4 text-gray-500" th:text="${t.fechaVencimiento}"></td>
+                <td class="py-3 px-4 text-gray-500" th:text="${t.vendedor?.nombre ?: 'Sin asignar'}"></td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <a th:href="@{/tareas/editar/{id}(id=${t.id})}" title="Editar" class="inline-flex items-center justify-center w-8 h-8 text-blue-600 hover:text-blue-800 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></a>
+                    <a th:if="${t.estado != 'Completada'}" th:href="@{/tareas/completar/{id}(id=${t.id})}" title="Completar" class="inline-flex items-center justify-center w-8 h-8 text-emerald-600 hover:text-emerald-800 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></a>
+                    <a th:href="@{/tareas/eliminar/{id}(id=${t.id})}" title="Eliminar" class="inline-flex items-center justify-center w-8 h-8 text-red-600 hover:text-red-800 transition-colors" onclick="return confirm('¿Eliminar tarea?')"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(tareas)}">
+                <td colspan="6" class="text-center py-8 text-gray-400">No hay tareas registradas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

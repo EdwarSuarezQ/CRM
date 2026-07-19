@@ -16,6 +16,9 @@ public class UsuarioService {
   @Autowired
   private PasswordEncoder passwordEncoder;
 
+  @Autowired
+  private RolService rolService;
+
   public List<Usuario> listarTodos() {
     return usuarioRepository.findAll();
   }
@@ -45,5 +48,10 @@ public class UsuarioService {
 
   public void eliminar(Long id) {
     usuarioRepository.deleteById(id);
+  }
+
+  public Usuario guardar(Usuario usuario, Long rolId) {
+    usuario.setRol(rolId != null ? rolService.buscarPorId(rolId) : null);
+    return guardar(usuario);
   }
 }

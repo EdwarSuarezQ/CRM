@@ -1,3 +1,7 @@
+# Node / npm
+node_modules/
+package-lock.json
+
 # Maven
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -20,6 +24,20 @@ Thumbs.db
 
 # Spring Boot
 HELP.md
+
+# Logs generados en tiempo de ejecución
+app.log
+app.err
+*.log
+*.err
+
+# Archivos sueltos descargados accidentalmente en la raíz
+edit_cliente.html
+lista_clientes.html
+loginpage.html
+lp.html
+nul)
+-b
 
 # Sensible
 application.properties

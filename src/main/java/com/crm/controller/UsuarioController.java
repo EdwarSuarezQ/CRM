@@ -1,9 +1,10 @@
 package com.crm.controller;
 
-import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,8 +24,7 @@ public class UsuarioController {
 
   @GetMapping("/usuarios")
   public String listarUsuarios(Model model) {
-    List<Usuario> usuarios = usuarioService.listarTodos();
-    model.addAttribute("usuarios", usuarios);
+    model.addAttribute("usuarios", usuarioService.listarTodos());
     model.addAttribute("roles", rolService.listarTodos());
     return "usuarios/listar";
   }
@@ -37,15 +37,21 @@ public class UsuarioController {
   }
 
   @PostMapping("/usuarios/guardar")
-  public String guardarUsuario(@ModelAttribute Usuario usuario) {
-    usuarioService.guardar(usuario);
+  public String guardarUsuario(
+      @Valid @ModelAttribute Usuario usuario,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      model.addAttribute("roles", rolService.listarTodos());
+      return "usuarios/formulario";
+    }
+    usuarioService.guardar(usuario, usuario.getRolId());
     return "redirect:/usuarios";
   }
 
   @GetMapping("/usuarios/editar/{id}")
   public String editarUsuario(@PathVariable Long id, Model model) {
-    Usuario usuario = usuarioService.buscarPorId(id);
-    model.addAttribute("usuario", usuario);
+    model.addAttribute("usuario", usuarioService.buscarPorId(id));
     model.addAttribute("roles", rolService.listarTodos());
     return "usuarios/formulario";
   }

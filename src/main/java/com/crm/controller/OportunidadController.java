@@ -1,10 +1,12 @@
 package com.crm.controller;
 
+import jakarta.validation.Valid;
 import java.time.LocalDate;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.crm.util.FechaUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,41 +38,10 @@ public class OportunidadController {
       @RequestParam(value = "fechaFin", required = false) String fechaFin,
       Model model) {
 
-    List<Oportunidad> oportunidades = oportunidadService.listarTodos();
+    LocalDate inicio = FechaUtils.parsear(fechaInicio);
+    LocalDate fin = FechaUtils.parsear(fechaFin);
 
-    if (nombre != null && !nombre.isBlank()) {
-      oportunidades = oportunidades.stream()
-          .filter(o -> o.getNombre() != null && o.getNombre().toLowerCase().contains(nombre.toLowerCase()))
-          .toList();
-    }
-
-    if (estado != null && !estado.isBlank()) {
-      oportunidades = oportunidades.stream()
-          .filter(o -> estado.equals(o.getEstado()))
-          .toList();
-    }
-
-    if (vendedorId != null) {
-      oportunidades = oportunidades.stream()
-          .filter(o -> vendedorId.equals(o.getVendedorId()))
-          .toList();
-    }
-
-    if (fechaInicio != null && !fechaInicio.isBlank()) {
-      LocalDate inicio = LocalDate.parse(fechaInicio);
-      oportunidades = oportunidades.stream()
-          .filter(o -> o.getFechaCreacion() != null && !o.getFechaCreacion().isBefore(inicio))
-          .toList();
-    }
-
-    if (fechaFin != null && !fechaFin.isBlank()) {
-      LocalDate fin = LocalDate.parse(fechaFin);
-      oportunidades = oportunidades.stream()
-          .filter(o -> o.getFechaCreacion() != null && !o.getFechaCreacion().isAfter(fin))
-          .toList();
-    }
-
-    model.addAttribute("oportunidades", oportunidades);
+    model.addAttribute("oportunidades", oportunidadService.buscar(nombre, estado, vendedorId, inicio, fin));
     model.addAttribute("nombre", nombre);
     model.addAttribute("estado", estado);
     model.addAttribute("vendedorId", vendedorId);
@@ -90,25 +61,22 @@ public class OportunidadController {
   }
 
   @PostMapping("/oportunidades/guardar")
-  public String guardarOportunidad(@ModelAttribute Oportunidad oportunidad) {
-    if (oportunidad.getClienteId() != null) {
-      oportunidad.setCliente(clienteService.buscarPorId(oportunidad.getClienteId()));
-    } else {
-      oportunidad.setCliente(null);
+  public String guardarOportunidad(
+      @Valid @ModelAttribute Oportunidad oportunidad,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      model.addAttribute("clientes", clienteService.listarTodos());
+      model.addAttribute("vendedores", vendedorService.listarTodos());
+      return "oportunidades/formulario";
     }
-    if (oportunidad.getVendedorId() != null) {
-      oportunidad.setVendedor(vendedorService.buscarPorId(oportunidad.getVendedorId()));
-    } else {
-      oportunidad.setVendedor(null);
-    }
-    oportunidadService.guardar(oportunidad);
+    oportunidadService.guardar(oportunidad, oportunidad.getClienteId(), oportunidad.getVendedorId());
     return "redirect:/oportunidades";
   }
 
   @GetMapping("/oportunidades/editar/{id}")
   public String editarOportunidad(@PathVariable Long id, Model model) {
-    Oportunidad oportunidad = oportunidadService.buscarPorId(id);
-    model.addAttribute("oportunidad", oportunidad);
+    model.addAttribute("oportunidad", oportunidadService.buscarPorId(id));
     model.addAttribute("clientes", clienteService.listarTodos());
     model.addAttribute("vendedores", vendedorService.listarTodos());
     return "oportunidades/formulario";
@@ -122,12 +90,7 @@ public class OportunidadController {
 
   @GetMapping("/oportunidades/cerrar/{id}")
   public String cerrarOportunidad(@PathVariable Long id, @RequestParam String resultado) {
-    Oportunidad oportunidad = oportunidadService.buscarPorId(id);
-    if (oportunidad != null) {
-      oportunidad.setEstado(resultado); // "Ganado" o "Perdido"
-      // El servicio se encarga de poner la fechaCierre automáticamente
-      oportunidadService.guardar(oportunidad);
-    }
+    oportunidadService.cerrar(id, resultado);
     return "redirect:/oportunidades";
   }
 }

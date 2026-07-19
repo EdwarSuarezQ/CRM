@@ -1,131 +1,46 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Nuevo Vendedor</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 20px;
-      }
-      .dashboard {
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-      .header {
-        background-color: #2c3e50;
-        color: white;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav {
-        background-color: #34495e;
-        padding: 10px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav a {
-        color: white;
-        text-decoration: none;
-        margin-right: 20px;
-        padding: 5px 10px;
-      }
-      .nav a:hover {
-        background-color: #2c3e50;
-      }
-      .section {
-        background-color: #ecf0f1;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .section h2 {
-        margin-top: 0;
-        color: #2c3e50;
-      }
-      label {
-        display: block;
-        margin-top: 10px;
-        font-weight: bold;
-      }
-      input[type="text"],
-      input[type="email"],
-      input[type="number"],
-      input[type="datetime-local"],
-      textarea,
-      select {
-        width: 100%;
-        max-width: 400px;
-        padding: 8px;
-        margin-top: 5px;
-        border: 1px solid #bdc3c7;
-        border-radius: 4px;
-        font-family: Arial, sans-serif;
-      }
-      button[type="submit"] {
-        background-color: #3498db;
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 1em;
-        margin-top: 10px;
-      }
-      button[type="submit"]:hover {
-        background-color: #2980b9;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="dashboard">
-      <div class="header">
-        <h1>Nuevo Vendedor</h1>
-      </div>
-
-      <div class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/">Clientes</a>
-        <a href="/prospectos">Prospectos</a>
-        <a href="/oportunidades">Oportunidades</a>
-        <a href="/actividades">Actividades</a>
-        <a href="/reportes">Reportes</a>
-        <a href="/usuarios">Usuarios</a>
-        <a href="/roles">Roles</a>
-        <a href="/vendedores">Vendedores</a>
-        <a href="/logout" style="float:right;">Cerrar Sesión</a>
-      </div>
-
-      <div class="section">
-        <form th:object="${vendedor}" method="post" action="/vendedores/guardar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" th:href="@{/css/output.css}" />
+  <title th:text="${vendedor.id == null ? 'Nuevo Vendedor' : 'Editar Vendedor'}">Vendedor</title>
+</head>
+<body>
+  <div th:replace="~{fragments/nav :: nav}"></div>
+  <main class="ml-64 min-h-screen p-8 bg-gray-50">
+    <div class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h1 class="text-xl font-bold text-gray-900 mb-6" th:text="${vendedor.id == null ? 'Nuevo Vendedor' : 'Editar Vendedor'}"></h1>
+        <form th:object="${vendedor}" th:action="@{/vendedores/guardar}" method="post" class="space-y-4">
           <input type="hidden" name="id" th:value="${vendedor.id != null ? vendedor.id : ''}" />
-
-          <label>Nombre:</label>
-          <input type="text" th:field="*{nombre}" />
-
-          <label>Correo:</label>
-          <input type="email" th:field="*{correo}" />
-
-          <label>Teléfono:</label>
-          <input type="text" th:field="*{telefono}" />
-
-          <label>Estado:</label>
-          <select th:field="*{estado}">
-            <option value="Activo">Activo</option>
-            <option value="Inactivo">Inactivo</option>
-          </select>
-
-          <br /><br />
-
-          <button type="submit">Guardar</button>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre:</label>
+            <input type="text" th:field="*{nombre}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Correo:</label>
+            <input type="email" th:field="*{correo}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono:</label>
+            <input type="text" th:field="*{telefono}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Estado:</label>
+            <select th:field="*{estado}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="inline-flex items-center gap-1.5 px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Guardar</button>
+            <a th:href="@{/vendedores}" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Volver</a>
+          </div>
         </form>
-
-        <br />
-
-        <a href="/vendedores">Volver</a>
       </div>
     </div>
-  </body>
+  </main>
+</body>
 </html>

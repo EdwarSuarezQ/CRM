@@ -1,10 +1,8 @@
 package com.crm.service;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.crm.entity.Vendedor;
 import com.crm.repository.VendedorRepository;
 
@@ -28,5 +26,11 @@ public class VendedorService {
 
   public void eliminar(Long id) {
     vendedorRepository.deleteById(id);
+  }
+
+  public List<Vendedor> buscar(String nombre, String estado) {
+    return vendedorRepository.buscar(
+        (nombre != null && !nombre.isBlank()) ? nombre : null,
+        (estado != null && !estado.isBlank()) ? estado : null);
   }
 }

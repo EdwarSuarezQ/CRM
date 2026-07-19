@@ -1,16 +1,17 @@
 package com.crm.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.crm.entity.Cliente;
-import com.crm.entity.Prospecto;
 import com.crm.service.ClienteService;
 import com.crm.service.ProspectoService;
 import com.crm.service.VendedorService;
@@ -34,27 +35,7 @@ public class ClienteController {
       @RequestParam(value = "vendedorId", required = false) Long vendedorId,
       Model model) {
 
-    List<Cliente> clientes = clienteService.listarTodos();
-
-    if (nombre != null && !nombre.isBlank()) {
-      clientes = clientes.stream()
-          .filter(c -> c.getNombre() != null && c.getNombre().toLowerCase().contains(nombre.toLowerCase()))
-          .toList();
-    }
-
-    if (estado != null && !estado.isBlank()) {
-      clientes = clientes.stream()
-          .filter(c -> estado.equals(c.getEstado()))
-          .toList();
-    }
-
-    if (vendedorId != null) {
-      clientes = clientes.stream()
-          .filter(c -> vendedorId.equals(c.getVendedorId()))
-          .toList();
-    }
-
-    model.addAttribute("clientes", clientes);
+    model.addAttribute("clientes", clienteService.buscar(nombre, estado, vendedorId));
     model.addAttribute("nombre", nombre);
     model.addAttribute("estado", estado);
     model.addAttribute("vendedorId", vendedorId);
@@ -73,14 +54,13 @@ public class ClienteController {
       Model model) {
     Cliente cliente = new Cliente();
     if (prospectoId != null) {
-      Prospecto prospecto = prospectoService.buscarPorId(prospectoId);
+      var prospecto = prospectoService.buscarPorId(prospectoId);
       if (prospecto != null) {
         cliente.setNombre(prospecto.getNombre());
         cliente.setCorreo(prospecto.getCorreo());
         cliente.setTelefono(prospecto.getTelefono());
         cliente.setEmpresa(prospecto.getEmpresa());
         cliente.setVendedorId(prospecto.getVendedorId());
-        // Guardamos el prospectoId en el modelo para que el formulario lo pueda pasar al guardar
         model.addAttribute("prospectoOrigenId", prospectoId);
       }
     } else {
@@ -97,25 +77,21 @@ public class ClienteController {
 
   @PostMapping("/guardar")
   public String guardarCliente(
-      @ModelAttribute Cliente cliente,
-      @RequestParam(value = "prospectoOrigenId", required = false) Long prospectoOrigenId) {
-    if (cliente.getVendedorId() != null) {
-      cliente.setVendedor(vendedorService.buscarPorId(cliente.getVendedorId()));
-    } else {
-      cliente.setVendedor(null);
+      @Valid @ModelAttribute Cliente cliente,
+      BindingResult result,
+      @RequestParam(value = "prospectoOrigenId", required = false) Long prospectoOrigenId,
+      Model model) {
+    if (result.hasErrors()) {
+      model.addAttribute("vendedores", vendedorService.listarTodos());
+      return "clientes/formulario";
     }
-    clienteService.guardar(cliente);
-    //se eliminar el prospecto luego de guardar el cliente.
-    if (prospectoOrigenId != null) {
-      prospectoService.eliminar(prospectoOrigenId);
-    }
+    clienteService.guardarConvertido(cliente, cliente.getVendedorId(), prospectoOrigenId, prospectoService);
     return "redirect:/clientes";
   }
 
   @GetMapping("/editar/{id}")
   public String editarCliente(@PathVariable Long id, Model model) {
-    Cliente cliente = clienteService.buscarPorId(id);
-    model.addAttribute("cliente", cliente);
+    model.addAttribute("cliente", clienteService.buscarPorId(id));
     model.addAttribute("vendedores", vendedorService.listarTodos());
     return "clientes/formulario";
   }

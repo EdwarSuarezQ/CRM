@@ -33,6 +33,8 @@ public class SecurityConfig {
         .requestMatchers("/usuarios/**", "/roles/**", "/vendedores/nuevo", "/vendedores/guardar", "/vendedores/editar/**", "/vendedores/eliminar/**").hasRole("ADMIN")
         // ADMIN y GERENTE pueden ver reportes completos
         .requestMatchers("/reportes/**").hasAnyRole("ADMIN", "GERENTE")
+        .requestMatchers("/tareas/**").hasAnyRole("ADMIN", "VENDEDOR", "GERENTE")
+        .requestMatchers("/ventas/**").hasAnyRole("ADMIN", "VENDEDOR", "GERENTE")
         // VENDEDOR solo puede ver su propio dashboard reducido y operar clientes/prospectos/oportunidades/actividades
         .anyRequest().authenticated()
       )
@@ -49,7 +51,7 @@ public class SecurityConfig {
       .exceptionHandling(ex -> ex
         .accessDeniedPage("/error/403")
       )
-      .csrf(csrf -> csrf.disable());
+      .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"));
 
     return http.build();
   }

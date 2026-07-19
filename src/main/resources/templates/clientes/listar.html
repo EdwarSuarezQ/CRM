@@ -1,211 +1,236 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
   <head>
     <meta charset="UTF-8" />
-    <title>Listado de Clientes</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 20px;
-      }
-      .dashboard {
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-      .header {
-        background-color: #2c3e50;
-        color: white;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .header h1 { margin: 0; }
-      .header-user {
-        font-size: 0.9em;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .btn-logout {
-        background-color: #e74c3c;
-        color: white;
-        padding: 6px 14px;
-        border-radius: 4px;
-        text-decoration: none;
-        font-size: 0.85em;
-        font-weight: bold;
-      }
-      .btn-logout:hover { background-color: #c0392b; text-decoration: none; }
-      .nav {
-        background-color: #34495e;
-        padding: 10px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .nav a {
-        color: white;
-        text-decoration: none;
-        margin-right: 20px;
-        padding: 5px 10px;
-      }
-      .nav a:hover {
-        background-color: #2c3e50;
-      }
-      .section {
-        background-color: #ecf0f1;
-        padding: 20px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-      .section h2 {
-        margin-top: 0;
-        color: #2c3e50;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        background-color: white;
-      }
-      th {
-        background-color: #2c3e50;
-        color: white;
-        padding: 10px;
-        text-align: left;
-      }
-      td {
-        padding: 10px;
-        border-bottom: 1px solid #bdc3c7;
-      }
-      tr:nth-child(even) {
-        background-color: #f8f9fa;
-      }
-      /* Dropdown acciones */
-      .dropdown { position: relative; display: inline-block; }
-      .dropdown-btn { cursor: pointer; font-size: 0.9em; }
-      .dropdown-btn:hover { }
-      .dropdown-menu {
-        display: none; position: absolute; right: 0; z-index: 100;
-        background-color: white; min-width: 150px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 4px;
-        overflow: hidden;
-      }
-      .dropdown-menu a {
-        display: block; padding: 8px 14px; color: #2c3e50;
-        text-decoration: none; font-size: 0.88em; border-bottom: 1px solid #f0f0f0;
-      }
-      .dropdown-menu a:last-child { border-bottom: none; }
-      .dropdown-menu a:hover { background-color: #ecf0f1; }
-      .dropdown-menu a.danger { color: #e74c3c; }
-      .dropdown-menu a.success { color: #27ae60; font-weight: bold; }
-      .dropdown-menu a.warning { color: #e74c3c; font-weight: bold; }
-      .dropdown:hover .dropdown-menu { display: block; }
-        display: inline-block;
-        margin-right: 15px;
-      }
-      .filtros input,
-      .filtros select {
-        max-width: 200px;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clientes - CRM</title>
+    <link rel="stylesheet" th:href="@{/css/output.css}" />
   </head>
-
   <body>
-    <div class="dashboard">
-      <div class="header">
-        <h1>Listado de Clientes</h1>
-        <div class="header-user" sec:authorize="isAuthenticated()">
-          <span>Hola, <strong sec:authentication="name">usuario</strong></span>
-          <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <main class="ml-64 min-h-screen p-8 bg-gray-50">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">Clientes</h1>
+            <p class="text-sm text-gray-500 mt-1">
+              Gestión de clientes registrados
+            </p>
+          </div>
+          <a
+            th:href="@{/clientes/nuevo}"
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+            ><svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Nuevo Cliente</a
+          >
+        </div>
+        <div
+          class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6"
+        >
+          <form
+            th:action="@{/clientes}"
+            method="get"
+            class="flex flex-wrap items-end gap-4"
+          >
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1"
+                >Nombre</label
+              ><input
+                type="text"
+                name="nombre"
+                th:value="${nombre}"
+                placeholder="Buscar..."
+                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1"
+                >Estado</label
+              >
+              <select
+                name="estado"
+                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
+              >
+                <option value="">Todos</option>
+                <option value="Activo" th:selected="${estado == 'Activo'}">
+                  Activo
+                </option>
+                <option value="Inactivo" th:selected="${estado == 'Inactivo'}">
+                  Inactivo
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1"
+                >Vendedor</label
+              >
+              <select
+                name="vendedorId"
+                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
+              >
+                <option value="">Todos</option>
+                <option
+                  th:each="v : ${vendedores}"
+                  th:value="${v.id}"
+                  th:text="${v.nombre}"
+                  th:selected="${vendedorId != null && vendedorId == v.id}"
+                ></option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+            >
+              Filtrar
+            </button>
+            <a
+              th:href="@{/clientes}"
+              class="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              >Limpiar</a
+            >
+          </form>
+        </div>
+        <div
+          class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+        >
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-gray-50 border-b border-gray-200">
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  ID
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Nombre
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Correo
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Teléfono
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Empresa
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Vendedor
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Estado
+                </th>
+                <th
+                  class="text-left py-3 px-4 font-medium text-gray-500 uppercase tracking-wider text-xs"
+                >
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr
+                th:each="c : ${clientes}"
+                class="hover:bg-gray-50 transition-colors"
+              >
+                <td class="py-3 px-4 text-gray-500" th:text="${c.id}"></td>
+                <td class="py-3 px-4 font-medium" th:text="${c.nombre}"></td>
+                <td class="py-3 px-4 text-gray-600" th:text="${c.correo}"></td>
+                <td
+                  class="py-3 px-4 text-gray-600"
+                  th:text="${c.telefono}"
+                ></td>
+                <td class="py-3 px-4 text-gray-600" th:text="${c.empresa}"></td>
+                <td
+                  class="py-3 px-4 text-gray-600"
+                  th:text="${c.vendedor?.nombre ?: '—'}"
+                ></td>
+                <td class="py-3 px-4">
+                  <span
+                    th:if="${c.estado == 'Activo'}"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800"
+                    >Activo</span
+                  ><span
+                    th:if="${c.estado == 'Inactivo'}"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800"
+                    >Inactivo</span
+                  >
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <a
+                      th:href="@{/clientes/editar/{id}(id=${c.id})}"
+                      title="Editar"
+                      class="inline-flex items-center justify-center w-8 h-8 text-blue-600 hover:text-blue-800 transition-colors"
+                      ><svg
+                        class="w-3.5 h-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        /></svg
+                    ></a>
+                    <a
+                      sec:authorize="hasRole('ADMIN')"
+                      th:href="@{/clientes/eliminar/{id}(id=${c.id})}"
+                      title="Eliminar"
+                      onclick="return confirm('¿Eliminar este cliente?');"
+                      class="inline-flex items-center justify-center w-8 h-8 text-red-600 hover:text-red-800 transition-colors"
+                      ><svg
+                        class="w-3.5 h-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        /></svg
+                    ></a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(clientes)}">
+                <td colspan="8" class="py-12 text-center text-gray-400">
+                  No hay clientes registrados
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-
-      <div class="nav">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/prospectos">Prospectos</a>
-        <a href="/oportunidades">Oportunidades</a>
-        <a href="/actividades">Actividades</a>
-        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/reportes">Reportes</a>
-        <a sec:authorize="hasAnyRole('ADMIN','GERENTE')" href="/vendedores">Vendedores</a>
-        <a sec:authorize="hasRole('ADMIN')" href="/usuarios">Usuarios</a>
-        <a href="/nuevo">Nuevo Cliente</a>
-      </div>
-
-      <div class="section filtros">
-        <h2>Filtros</h2>
-        <form th:action="@{/clientes}" method="get">
-          <label>Nombre:</label>
-          <input type="text" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre" />
-
-          <label>Estado:</label>
-          <select name="estado">
-            <option value="">Todos</option>
-            <option value="Activo" th:selected="${estado == 'Activo'}">Activo</option>
-            <option value="Inactivo" th:selected="${estado == 'Inactivo'}">Inactivo</option>
-          </select>
-
-          <label>Vendedor:</label>
-          <select name="vendedorId">
-            <option value="">Todos</option>
-            <option th:each="vendedor : ${vendedores}" 
-                    th:value="${vendedor.id}" 
-                    th:selected="${vendedorId != null && vendedorId == vendedor.id}">
-              <span th:text="${vendedor.nombre}"></span>
-            </option>
-          </select>
-
-          <button type="submit">Filtrar</button>
-          <a th:href="@{/clientes}">Limpiar</a>
-        </form>
-      </div>
-
-      <div class="section">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Correo</th>
-              <th>Teléfono</th>
-              <th>Empresa</th>
-              <th>Vendedor</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr th:each="cliente : ${clientes}">
-              <td th:text="${cliente.id}"></td>
-              <td th:text="${cliente.nombre}"></td>
-              <td th:text="${cliente.correo}"></td>
-              <td th:text="${cliente.telefono}"></td>
-              <td th:text="${cliente.empresa}"></td>
-              <td th:text="${cliente.vendedor != null ? cliente.vendedor.nombre : 'Sin asignar'}"></td>
-              <td th:text="${cliente.estado}"></td>
-
-              <td>
-                <div class="dropdown">
-                  <button class="dropdown-btn">Acciones ▾</button>
-                  <div class="dropdown-menu">
-                    <a th:href="@{/editar/{id}(id=${cliente.id})}">Editar</a>
-                    <a sec:authorize="hasRole('ADMIN')"
-                       th:href="@{/eliminar/{id}(id=${cliente.id})}"
-                       class="danger"
-                       onclick="return confirm('¿Está seguro de eliminar este cliente?');">
-                      Eliminar
-                    </a>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    </main>
   </body>
 </html>
-

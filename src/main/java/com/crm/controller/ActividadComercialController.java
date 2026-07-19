@@ -1,12 +1,12 @@
 package com.crm.controller;
 
+import jakarta.validation.Valid;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.crm.util.FechaUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,37 +37,10 @@ public class ActividadComercialController {
       @RequestParam(value = "fechaFin", required = false) String fechaFin,
       Model model) {
 
-    List<ActividadComercial> actividades = actividadComercialService.listarTodos();
+    LocalDate inicio = FechaUtils.parsear(fechaInicio);
+    LocalDate fin = FechaUtils.parsear(fechaFin);
 
-    if (tipo != null && !tipo.isBlank()) {
-      actividades = actividades.stream()
-          .filter(a -> tipo.equals(a.getTipo()))
-          .toList();
-    }
-
-    if (vendedorId != null) {
-      actividades = actividades.stream()
-          .filter(a -> vendedorId.equals(a.getVendedorId()))
-          .toList();
-    }
-
-    if (fechaInicio != null && !fechaInicio.isBlank()) {
-      LocalDate inicio = LocalDate.parse(fechaInicio);
-      LocalDateTime inicioDt = inicio.atStartOfDay();
-      actividades = actividades.stream()
-          .filter(a -> a.getFecha() != null && !a.getFecha().isBefore(inicioDt))
-          .toList();
-    }
-
-    if (fechaFin != null && !fechaFin.isBlank()) {
-      LocalDate fin = LocalDate.parse(fechaFin);
-      LocalDateTime finDt = fin.atTime(LocalTime.MAX);
-      actividades = actividades.stream()
-          .filter(a -> a.getFecha() != null && !a.getFecha().isAfter(finDt))
-          .toList();
-    }
-
-    model.addAttribute("actividades", actividades);
+    model.addAttribute("actividades", actividadComercialService.buscar(tipo, vendedorId, inicio, fin));
     model.addAttribute("tipo", tipo);
     model.addAttribute("vendedorId", vendedorId);
     model.addAttribute("fechaInicio", fechaInicio);
@@ -86,25 +59,22 @@ public class ActividadComercialController {
   }
 
   @PostMapping("/actividades/guardar")
-  public String guardarActividad(@ModelAttribute ActividadComercial actividad) {
-    if (actividad.getOportunidadId() != null) {
-      actividad.setOportunidad(oportunidadService.buscarPorId(actividad.getOportunidadId()));
-    } else {
-      actividad.setOportunidad(null);
+  public String guardarActividad(
+      @Valid @ModelAttribute ActividadComercial actividad,
+      BindingResult result,
+      Model model) {
+    if (result.hasErrors()) {
+      model.addAttribute("oportunidades", oportunidadService.listarTodos());
+      model.addAttribute("vendedores", vendedorService.listarTodos());
+      return "actividades/formulario";
     }
-    if (actividad.getVendedorId() != null) {
-      actividad.setVendedor(vendedorService.buscarPorId(actividad.getVendedorId()));
-    } else {
-      actividad.setVendedor(null);
-    }
-    actividadComercialService.guardar(actividad);
+    actividadComercialService.guardar(actividad, actividad.getOportunidadId(), actividad.getVendedorId());
     return "redirect:/actividades";
   }
 
   @GetMapping("/actividades/editar/{id}")
   public String editarActividad(@PathVariable Long id, Model model) {
-    ActividadComercial actividad = actividadComercialService.buscarPorId(id);
-    model.addAttribute("actividad", actividad);
+    model.addAttribute("actividad", actividadComercialService.buscarPorId(id));
     model.addAttribute("oportunidades", oportunidadService.listarTodos());
     model.addAttribute("vendedores", vendedorService.listarTodos());
     return "actividades/formulario";

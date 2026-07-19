@@ -1,31 +1,38 @@
 # CRM - Gestión de Clientes y Ventas
 
-## Descripción del Proyecto
-
-Plataforma web CRM desarrollada como proyecto académico para la materia Electiva Profesional 1, orientada a la gestión comercial de clientes, prospectos, oportunidades de venta y seguimiento de vendedores. El sistema permite a las empresas administrar su ciclo comercial completo, desde la captación de prospectos hasta el cierre de ventas, con reportes y dashboards de seguimiento por vendedor.
+Plataforma web CRM desarrollada como proyecto académico para la materia **Electiva Profesional 1**, orientada a la gestión comercial de clientes, prospectos, oportunidades de venta y seguimiento de vendedores. El sistema permite administrar el ciclo comercial completo, desde la captación de prospectos hasta el cierre de ventas, con reportes y dashboards de seguimiento por vendedor.
 
 ## Integrantes del Grupo
 
-Jhon Edwar Suarez Quiñonez <br>
-Jheison Cabal <br>
-Jose Rodriguez <br>
+- Jhon Edwar Suarez Quiñonez
+- Jheison Cabal
+- Jose Rodriguez
 
 ## Tecnologías Utilizadas
 
 - **Spring Boot 4.1.0** - Framework backend
 - **Thymeleaf** - Motor de plantillas web
-- **Spring Data JPA** - Persistencia de datos
+- **Spring Data JPA / Hibernate** - Persistencia de datos
 - **Spring Security** - Autenticación y autorización
-- **Bootstrap** - Framework CSS para interfaz responsiva
-- **MariaDB 11.8.6** - Base de datos relacional
+- **Spring Validation** - Validación de formularios
+- **JasperReports 6.20.0** - Generación de reportes PDF y Excel
+- **Tailwind CSS v4** - Estilos de interfaz (compilado con CLI)
+- **MariaDB 11.x** - Base de datos relacional
 - **Java 17** - Lenguaje de programación
+- **Maven** - Gestión de dependencias y build
+
+> **Nota (Jaspersoft Studio):** Para editar los reportes (`.jrxml`) se recomienda **Jaspersoft Studio 6.21.x** o cualquier versión **6.x** (compatible con JasperReports 6.20.0 del proyecto). Al abrir/guardar un `.jrxml`, evita que el editor cambie la versión del esquema o reescriba el archivo, ya que puede romper la compilación con la librería 6.20.0. Se recomienda usar la fuente **DejaVu Sans** (incluida en Jasper) para evitar errores de fuente al exportar a PDF.
 
 ## Requisitos Previos
 
-- Java JDK 17 o superior
-- Maven 3.8+ o superior
-- MariaDB 11.x o superior
-- Navegador web moderno (Chrome, Firefox, Edge)
+| Herramienta | Versión mínima |
+|--------------|----------------|
+| Java JDK    | 17+            |
+| Maven       | 3.8+ (se incluye el wrapper `mvnw`) |
+| Node.js + npm | 18+ (para compilar el CSS de Tailwind) |
+| MariaDB     | 11.x           |
+| Jaspersoft Studio | 6.x (opcional, solo para editar reportes `.jrxml`) |
+| Navegador web | Chrome, Firefox o Edge (moderno) |
 
 ## Instalación y Configuración
 
@@ -33,13 +40,12 @@ Jose Rodriguez <br>
 
 ```bash
 git clone https://github.com/EdwarSuarezQ/CRM.git
-
 cd crm
 ```
 
 ### 2. Configurar la base de datos
 
-Conectar a MariaDB y ejecutar:
+Crear la base de datos en MariaDB:
 
 ```sql
 CREATE DATABASE crm;
@@ -47,20 +53,28 @@ CREATE DATABASE crm;
 
 ### 3. Configurar credenciales de base de datos
 
-Editar el archivo `src/main/resources/application.properties`:
+Editar `src/main/resources/application.properties` con tus credenciales:
 
 ```properties
 spring.datasource.url=jdbc:mariadb://localhost:3306/crm
 spring.datasource.username=root
-spring.datasource.password=[TU_CONTRASEÑA]
-spring.datasource.driver-class-name=org.mariadb.jdbc.Driver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MariaDBDialect
+spring.datasource.password=mariadb123
 ```
 
-### 4. Instalar dependencias
+> La aplicación usa `spring.jpa.hibernate.ddl-auto=update`, así que las tablas se crean automáticamente al iniciar.
+
+### 4. Compilar el CSS (Tailwind)
+
+El CSS se genera con Tailwind v4 a partir de `src/main/resources/static/css/input.css`. **Este paso es obligatorio**, de lo contrario la interfaz no tendrá estilos:
+
+```bash
+npm install
+npm run build:css
+```
+
+> Para desarrollo puedes usar `npm run watch:css` (recompila automáticamente al guardar).
+
+### 5. Instalar dependencias de Java
 
 ```bash
 mvnw clean install
@@ -68,96 +82,127 @@ mvnw clean install
 
 ## Ejecución del Proyecto
 
-### Opción 1: Ejecutar con Maven Wrapper
+### Opción A: Con Maven Wrapper (recomendado)
 
 ```bash
-mvnw.cmd spring-boot:run
+mvnw spring-boot:run
 ```
 
-### Opción 2: Ejecutar el JAR compilado
+### Opción B: Ejecutar el JAR compilado
 
 ```bash
-mvnw.cmd clean package
+mvnw clean package
 java -jar target/crm-0.0.1-SNAPSHOT.jar
 ```
 
 ### Acceso a la aplicación
 
-- URL: `http://localhost:8080`
-- Usuario administrador (creado automáticamente al iniciar la aplicación)
+- URL: **http://localhost:8080**
+- Al iniciar, se crean automáticamente los siguarios de prueba (ver `DataInitializer.java`):
+
+| Usuario   | Contraseña  | Rol         |
+|-----------|-------------|-------------|
+| admin     | admin       | ADMIN       |
+| gerente   | gerente     | GERENTE     |
+| vendedor  | vendedor    | VENDEDOR    |
 
 ## Módulos del Sistema
 
+- **Dashboard** - Indicadores comerciales (KPIs) según el rol del usuario
 - **Clientes** - Registro y gestión de clientes
 - **Prospectos** - Seguimiento de prospectos comerciales
-- **Oportunidades** - Gestión de oportunidades de venta
+- **Oportunidades** - Gestión de oportunidades de venta (nuevo, contactado, en negociación, ganado, perdido)
 - **Actividades Comerciales** - Registro de llamadas, visitas, reuniones y correos
-- **Vendedores** - Administración del equipo comercial
-- **Reportes** - Consultas y filtros por fecha, vendedor y estado
-- **Usuarios y Roles** - Gestión de accesos por rol (Administrador, Vendedor, Gerente)
+- **Tareas** - Seguimiento de tareas con prioridad y estado
+- **Ventas** - Registro de ventas con método de pago y factura
+- **Reportes** - Centro de exportaciones e informes (solo ADMIN/GERENTE):
+  - **Exportaciones Jasper (PDF/Excel):** Ventas (`/reportes/pdf/ventas` y `/reportes/pdf/ventas/excel`)
+  - **Reportes en pantalla:** Oportunidades, Clientes y Por Vendedor (con filtros por fecha, vendedor y estado)
+- **Usuarios y Roles** - Gestión de accesos por rol (solo ADMIN)
 
 ## Roles del Sistema
 
-- **Administrador** - Acceso total a la plataforma
-- **Vendedor** - Gestión de clientes, prospectos y actividades asignadas
-- **Gerente Comercial** - Consulta de reportes y seguimiento de ventas
+- **ADMIN** - Acceso total (gestión de usuarios, roles, vendedores y todos los módulos)
+- **GERENTE** - Consulta de reportes y seguimiento de ventas
+- **VENDEDOR** - Gestión de clientes, prospectos, actividades, tareas y ventas asignadas
 
 ## Estructura del Proyecto
 
 ```
 src/main/java/com/crm/
-├── controller/          # Controladores MVC
-├── entity/              # Entidades JPA
-├── repository/          # Repositorios Spring Data JPA
-├── service/             # Lógica de negocio
-└── CrmApplication.java  # Clase principal
+├── config/         # SecurityConfig, DataInitializer
+├── controller/     # Controladores MVC
+├── api/            # Controladores REST (/api/**)
+├── entity/         # Entidades JPA
+├── repository/     # Repositorios Spring Data JPA
+├── service/        # Lógica de negocio
+└── CrmApplication.java
 
 src/main/resources/
 ├── application.properties
-├── static/              # CSS, JS, imágenes
+├── informes/            # Reportes Jasper (.jrxml) - ventas.jrxml
+├── static/
+│   └── css/
+│       ├── input.css    # Fuente de Tailwind
+│       └── output.css   # CSS compilado (generado)
 └── templates/           # Vistas Thymeleaf
+    ├── fragments/nav.html
     ├── dashboard/
-    ├── clientes/
-    ├── prospectos/
-    ├── oportunidades/
-    ├── actividades/
-    ├── vendedores/
-    ├── reportes/
-    ├── usuarios/
-    └── roles/
+    ├── clientes/  prospectos/  oportunidades/
+    ├── actividades/  tareas/  ventas/
+    ├── vendedores/  usuarios/  roles/
+    └── reportes/     # index, oportunidades, clientes, vendedor
 ```
 
 ## Funcionalidades Principales
 
-- ✅ CRUD completo de clientes, prospectos y oportunidades
-- ✅ Registro de actividades comerciales (llamadas, visitas, reuniones, correos)
-- ✅ Asignación de clientes y oportunidades a vendedores
-- ✅ Estados de oportunidad: nuevo, contactado, en negociación, ganado, perdido
-- ✅ Búsqueda y filtros por nombre, estado, vendedor y fecha
-- ✅ Dashboard con indicadores comerciales
-- ✅ Reportes de ventas por fecha, vendedor y estado
-- ✅ Autenticación y control de acceso por roles
+- CRUD completo de clientes, prospectos, oportunidades, actividades, tareas y ventas
+- Búsqueda y filtros por nombre, estado, vendedor y fecha (consultas compuestas con JPA)
+- Conversión de prospectos a clientes
+- Cierre rápido de oportunidades (ganado / perdido)
+- Validación de formularios con mensajes de error
+- Dashboard con indicadores y vista diferenciada por rol
+- Reportes en pantalla de oportunidades, clientes y desempeño por vendedor (filtros por fecha, vendedor y estado)
+- Exportación de reportes con **JasperReports** a PDF y Excel (módulo de Ventas)
+- API REST en `/api/**` (sin CSRF) para integraciones
+- Autenticación y control de acceso por roles (Spring Security)
 
 ## Solución de Problemas
 
+### La interfaz se ve sin estilos
+
+Ejecuta `npm run build:css` y reinicia la aplicación. El archivo `output.css` debe existir en `src/main/resources/static/css/`.
+
 ### Puerto 8080 ocupado
 
-Si el puerto 8080 está en uso, modificar el archivo `application.properties`:
+Modificar `src/main/resources/application.properties`:
 
 ```properties
 server.port=8081
 ```
 
-### Errores de conexión a MariaDB
+### Error de conexión a MariaDB
 
 ```bash
-# Verificar que el servicio de MariaDB esté activo
-# En Windows:
+# Windows
 net start | findstr MariaDB
 
-# En Linux/Mac:
+# Linux / Mac
 sudo systemctl status mariadb
 ```
+
+Verifica que la base de datos `crm` exista y que el usuario/contraseña en `application.properties` sean correctos.
+
+### Error de compilación de Tailwind (`npx` se queda esperando)
+
+El script usa `npx --yes` para evitar prompts. Si tu versión de Node es antigua, ejecuta primero `npm install`.
+
+### Error 500 al exportar un reporte Jasper (PDF/Excel)
+
+- Verifica que el archivo `src/main/resources/informes/ventas.jrxml` no haya sido reescrito por una versión distinta de Jaspersoft Studio (debe ser compatible con JasperReports 6.20.0).
+- Usa la fuente **DejaVu Sans** en los elementos de texto del reporte para evitar errores de fuente (`Font 'X' is not available`) al exportar a PDF.
+- Confirma que la ruta del informe en `ReportePdfController` coincide con `classpath:/informes/ventas.jrxml`.
+- Si Jaspersoft Studio muestra advertencias persistentes (`OperationCanceledException`, triángulos amarillos), limpia la carpeta `.metadata` del workspace del Studio y usa JDK 17.
 
 ## Licencia
 
