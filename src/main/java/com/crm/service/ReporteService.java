@@ -6,8 +6,8 @@ import com.crm.dto.VentaReporte;
 import com.crm.entity.Cliente;
 import com.crm.entity.Oportunidad;
 import com.crm.entity.Vendedor;
+import com.crm.entity.Venta;
 import com.crm.mapper.ReporteMapper;
-import com.crm.mapper.VentaReporteMapper;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -21,17 +21,15 @@ public class ReporteService {
   private final VendedorService vendedorService;
   private final VentaService ventaService;
   private final ReporteMapper reporteMapper;
-  private final VentaReporteMapper ventaReporteMapper;
 
   public ReporteService(ClienteService clienteService, OportunidadService oportunidadService,
       VendedorService vendedorService, VentaService ventaService,
-      ReporteMapper reporteMapper, VentaReporteMapper ventaReporteMapper) {
+      ReporteMapper reporteMapper) {
     this.clienteService = clienteService;
     this.oportunidadService = oportunidadService;
     this.vendedorService = vendedorService;
     this.ventaService = ventaService;
     this.reporteMapper = reporteMapper;
-    this.ventaReporteMapper = ventaReporteMapper;
   }
 
   public List<OportunidadReporte> datosOportunidades(Long vendedorId, String estado,
@@ -45,11 +43,11 @@ public class ReporteService {
   }
 
   public long contarClientesActivos() {
-    return clienteService.listarTodos().stream().filter(c -> "Activo".equals(c.getEstado())).count();
+    return clienteService.contarPorEstado("Activo");
   }
 
   public long contarClientesInactivos() {
-    return clienteService.listarTodos().stream().filter(c -> "Inactivo".equals(c.getEstado())).count();
+    return clienteService.contarPorEstado("Inactivo");
   }
 
   public ResumenVendedor resumenVendedor(Long vendedorId, LocalDate inicio, LocalDate fin) {
@@ -58,15 +56,14 @@ public class ReporteService {
     List<Cliente> clientes = clienteService.listarTodos().stream()
         .filter(c -> c.getVendedor() != null && c.getVendedor().getId().equals(vendedorId))
         .toList();
-    BigDecimal totalVentas = oportunidades.stream()
-        .filter(o -> "Ganado".equals(o.getEstado()))
-        .map(Oportunidad::getMonto)
+    BigDecimal totalVentas = ventaService.buscar(null, vendedorId, "Pagada", inicio, fin).stream()
+        .map(Venta::getMonto)
         .reduce(BigDecimal.ZERO, BigDecimal::add);
     return new ResumenVendedor(vendedor, oportunidades, clientes, totalVentas);
   }
 
   public List<VentaReporte> datosVentasReporte() {
-    return ventaService.listarTodos().stream().map(ventaReporteMapper::toDto).toList();
+    return ventaService.listarTodos().stream().map(reporteMapper::toVentaReporteDto).toList();
   }
 
   public record ResumenVendedor(Vendedor vendedor, List<Oportunidad> oportunidades,

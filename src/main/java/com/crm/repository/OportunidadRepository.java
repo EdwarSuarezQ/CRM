@@ -11,7 +11,7 @@ public interface OportunidadRepository extends JpaRepository<Oportunidad, Long> 
 
   @Query("SELECT o FROM Oportunidad o WHERE " +
          "(:nombre IS NULL OR LOWER(o.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))) AND " +
-         "(:estado IS NULL OR o.estado = :estado) AND " +
+          "(:estado IS NULL OR o.estado.nombre = :estado) AND " +
          "(:vendedorId IS NULL OR o.vendedor.id = :vendedorId) AND " +
          "(:fechaInicio IS NULL OR o.fechaCreacion >= :fechaInicio) AND " +
          "(:fechaFin IS NULL OR o.fechaCreacion <= :fechaFin)")

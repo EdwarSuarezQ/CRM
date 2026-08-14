@@ -12,7 +12,7 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
   @Query("SELECT v FROM Venta v WHERE " +
          "(:clienteId IS NULL OR v.cliente.id = :clienteId) AND " +
          "(:vendedorId IS NULL OR v.vendedor.id = :vendedorId) AND " +
-         "(:estado IS NULL OR v.estado = :estado) AND " +
+          "(:estado IS NULL OR v.estado.nombre = :estado) AND " +
          "(:fechaInicio IS NULL OR v.fecha >= :fechaInicio) AND " +
          "(:fechaFin IS NULL OR v.fecha <= :fechaFin)")
   List<Venta> buscar(@Param("clienteId") Long clienteId,
@@ -20,6 +20,4 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
                      @Param("estado") String estado,
                      @Param("fechaInicio") LocalDate fechaInicio,
                      @Param("fechaFin") LocalDate fechaFin);
-
-  List<Venta> findByOportunidadId(Long oportunidadId);
 }

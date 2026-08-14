@@ -35,7 +35,7 @@ public class SecurityConfig {
         .requestMatchers("/reportes/**").hasAnyRole("ADMIN", "GERENTE")
         .requestMatchers("/tareas/**").hasAnyRole("ADMIN", "VENDEDOR", "GERENTE")
         .requestMatchers("/ventas/**").hasAnyRole("ADMIN", "VENDEDOR", "GERENTE")
-        // VENDEDOR solo puede ver su propio dashboard reducido y operar clientes/prospectos/oportunidades/actividades
+        // Cualquier rol autenticado accede al resto (dashboard, clientes, prospectos, oportunidades, actividades, vendedores)
         .anyRequest().authenticated()
       )
       .formLogin(form -> form

@@ -10,7 +10,7 @@ import com.crm.entity.ActividadComercial;
 public interface ActividadComercialRepository extends JpaRepository<ActividadComercial, Long> {
 
   @Query("SELECT a FROM ActividadComercial a WHERE " +
-         "(:tipo IS NULL OR a.tipo = :tipo) AND " +
+          "(:tipo IS NULL OR a.tipo.nombre = :tipo) AND " +
          "(:vendedorId IS NULL OR a.vendedor.id = :vendedorId) AND " +
          "(:fechaInicio IS NULL OR a.fecha >= :fechaInicio) AND " +
          "(:fechaFin IS NULL OR a.fecha <= :fechaFin)")

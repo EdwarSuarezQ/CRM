@@ -10,6 +10,7 @@ public class ClienteReporte {
   private String telefono;
   private String empresa;
   private String estado;
+  private String color;
   private String vendedor;
 
   public ClienteReporte() {
@@ -61,6 +62,14 @@ public class ClienteReporte {
 
   public void setEstado(String estado) {
     this.estado = estado;
+  }
+
+  public String getColor() {
+    return color;
+  }
+
+  public void setColor(String color) {
+    this.color = color;
   }
 
   public String getVendedor() {

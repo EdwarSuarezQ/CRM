@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+</head>
+<body>
+  <th:block th:fragment="paginacion(page, baseUrl, params)" th:if="${page.totalElements > 0}">
+    <th:block th:with="qs=${@queryParams.build(params)}">
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+        <p class="text-sm text-gray-500">
+          Mostrando <span th:text="${page.number * page.size + 1}"></span>&ndash;<span
+            th:text="${page.number * page.size + page.numberOfElements}"></span>
+          de <span th:text="${page.totalElements}"></span> registros
+        </p>
+        <div class="flex items-center gap-1" th:if="${page.totalPages > 1}">
+          <a th:if="${!page.first}"
+             th:href="@{${baseUrl}(page=${page.number - 1}, size=${page.size})} + ${qs}"
+             class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm">Anterior</a>
+          <a th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+             th:href="@{${baseUrl}(page=${i}, size=${page.size})} + ${qs}"
+             th:text="${i + 1}"
+             th:class="${i == page.number} ? 'px-3 py-1.5 rounded-lg border border-blue-600 bg-blue-600 text-white text-sm' : 'px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm'"></a>
+          <a th:if="${!page.last}"
+             th:href="@{${baseUrl}(page=${page.number + 1}, size=${page.size})} + ${qs}"
+             class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm">Siguiente</a>
+        </div>
+        <form th:action="@{${baseUrl}}" method="get" class="flex items-center gap-2 text-sm text-gray-500">
+          <th:block th:each="e : ${params}">
+            <input type="hidden" th:name="${e.key}" th:value="${e.value}" />
+          </th:block>
+          <label class="flex items-center gap-1">Por página:
+            <select name="size" onchange="this.form.submit()"
+                    class="rounded-lg border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 outline-none">
+              <option value="5" th:selected="${page.size == 5}">5</option>
+              <option value="10" th:selected="${page.size == 10}">10</option>
+              <option value="20" th:selected="${page.size == 20}">20</option>
+              <option value="50" th:selected="${page.size == 50}">50</option>
+            </select>
+          </label>
+        </form>
+      </div>
+    </th:block>
+  </th:block>
+</body>
+</html>

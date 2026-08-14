@@ -11,7 +11,7 @@ public interface ProspectoRepository extends JpaRepository<Prospecto, Long> {
 
   @Query("SELECT p FROM Prospecto p WHERE " +
          "(:nombre IS NULL OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))) AND " +
-         "(:estado IS NULL OR p.estado = :estado) AND " +
+          "(:estado IS NULL OR p.estado.nombre = :estado) AND " +
          "(:vendedorId IS NULL OR p.vendedor.id = :vendedorId) AND " +
          "(:fechaInicio IS NULL OR p.fechaContacto >= :fechaInicio) AND " +
          "(:fechaFin IS NULL OR p.fechaContacto <= :fechaFin)")

@@ -2,7 +2,8 @@ package com.crm.api;
 
 import com.crm.dto.VentaReporte;
 import com.crm.entity.Venta;
-import com.crm.mapper.VentaReporteMapper;
+import com.crm.mapper.ReporteMapper;
+import com.crm.service.ReporteService;
 import com.crm.service.VentaService;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,22 +15,26 @@ import org.springframework.web.bind.annotation.*;
 public class VentaApiController {
 
   private final VentaService ventaService;
-  private final VentaReporteMapper ventaReporteMapper;
+  private final ReporteMapper reporteMapper;
+  private final ReporteService reporteService;
 
-  public VentaApiController(VentaService ventaService, VentaReporteMapper ventaReporteMapper) {
+  public VentaApiController(VentaService ventaService, ReporteMapper reporteMapper,
+      ReporteService reporteService) {
     this.ventaService = ventaService;
-    this.ventaReporteMapper = ventaReporteMapper;
+    this.reporteMapper = reporteMapper;
+    this.reporteService = reporteService;
   }
 
   @GetMapping
   public List<VentaReporte> listar() {
-    return ventaService.listarTodos().stream().map(ventaReporteMapper::toDto).collect(Collectors.toList());
+    return reporteService.datosVentasReporte();
   }
 
   @GetMapping("/{id}")
   public ResponseEntity<VentaReporte> obtener(@PathVariable Long id) {
     Venta v = ventaService.buscarPorId(id);
-    return v != null ? ResponseEntity.ok(ventaReporteMapper.toDto(v)) : ResponseEntity.notFound().build();
+    return v != null ? ResponseEntity.ok(reporteMapper.toVentaReporteDto(v))
+        : ResponseEntity.notFound().build();
   }
 
   @PostMapping

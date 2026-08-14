@@ -4,6 +4,7 @@ import com.crm.dto.ClienteReporte;
 import com.crm.entity.Cliente;
 import com.crm.mapper.ReporteMapper;
 import com.crm.service.ClienteService;
+import com.crm.service.ReporteService;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,15 +16,18 @@ public class ClienteApiController {
 
   private final ClienteService clienteService;
   private final ReporteMapper reporteMapper;
+  private final ReporteService reporteService;
 
-  public ClienteApiController(ClienteService clienteService, ReporteMapper reporteMapper) {
+  public ClienteApiController(ClienteService clienteService, ReporteMapper reporteMapper,
+      ReporteService reporteService) {
     this.clienteService = clienteService;
     this.reporteMapper = reporteMapper;
+    this.reporteService = reporteService;
   }
 
   @GetMapping
   public List<ClienteReporte> listar() {
-    return clienteService.listarTodos().stream().map(reporteMapper::toClienteDto).collect(Collectors.toList());
+    return reporteService.datosClientes();
   }
 
   @GetMapping("/{id}")

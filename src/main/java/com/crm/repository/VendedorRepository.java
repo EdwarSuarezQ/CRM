@@ -10,6 +10,6 @@ public interface VendedorRepository extends JpaRepository<Vendedor, Long> {
 
   @Query("SELECT v FROM Vendedor v WHERE " +
          "(:nombre IS NULL OR LOWER(v.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))) AND " +
-         "(:estado IS NULL OR v.estado = :estado)")
+          "(:estado IS NULL OR v.estado.nombre = :estado)")
   List<Vendedor> buscar(@Param("nombre") String nombre, @Param("estado") String estado);
 }

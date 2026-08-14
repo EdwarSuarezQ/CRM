@@ -26,5 +26,10 @@ public class Vendedor {
 
   private String telefono;
 
-  private String estado;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "estado_id")
+  private EstadoVendedor estado;
+
+  @Transient
+  private String estadoNombre;
 }

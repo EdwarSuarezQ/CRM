@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="vendedor" pageWidth="1140" pageHeight="595" orientation="Landscape" columnWidth="1100" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="785bb451-0270-444e-bd51-5a4673fc5818">
+	<parameter name="ReportTitle" class="java.lang.String"/>
+	<parameter name="FechaReporte" class="java.lang.String"/>
+	<parameter name="VendedorNombre" class="java.lang.String"/>
+	<parameter name="TotalVentas" class="java.lang.String"/>
+	<parameter name="TotalClientes" class="java.lang.String"/>
+	<parameter name="TotalOportunidades" class="java.lang.String"/>
+	<field name="id" class="java.lang.Long">
+		<fieldDescription><![CDATA[id]]></fieldDescription>
+	</field>
+	<field name="nombre" class="java.lang.String">
+		<fieldDescription><![CDATA[nombre]]></fieldDescription>
+	</field>
+	<field name="monto" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[monto]]></fieldDescription>
+	</field>
+	<field name="cliente" class="java.lang.String">
+		<fieldDescription><![CDATA[cliente]]></fieldDescription>
+	</field>
+	<field name="estado" class="java.lang.String">
+		<fieldDescription><![CDATA[estado]]></fieldDescription>
+	</field>
+	<field name="fechaCreacion" class="java.time.LocalDate">
+		<fieldDescription><![CDATA[fechaCreacion]]></fieldDescription>
+	</field>
+	<field name="fechaCierre" class="java.time.LocalDate">
+		<fieldDescription><![CDATA[fechaCierre]]></fieldDescription>
+	</field>
+	<title>
+		<band height="80">
+			<rectangle radius="0">
+				<reportElement x="0" y="0" width="1100" height="80" backcolor="#1E3A5F" uuid="dba00fc9-cf73-4d0f-af11-21f6fd52e249"/>
+			</rectangle>
+			<textField>
+				<reportElement x="20" y="8" width="1060" height="26" uuid="f85c8f02-d756-4f9f-ab31-03d74c789b0c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="16" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ReportTitle}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="20" y="32" width="1060" height="16" uuid="95bcb0fe-5c8e-4744-809d-330b1ac7601b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{VendedorNombre}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="20" y="48" width="1060" height="16" uuid="84c484c6-ab90-4942-9715-00f645ca9228"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Generado el: " + $P{FechaReporte}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="20" y="62" width="1060" height="16" uuid="54c1a79a-b663-49dd-9a02-4c957cc1c6e5"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Total Ventas: " + $P{TotalVentas} + "   |   Clientes: " + $P{TotalClientes} + "   |   Oportunidades: " + $P{TotalOportunidades}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="28">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="60" height="28" backcolor="#335C81" uuid="55bf9d0a-e1e7-4fa6-896c-5cd8780c9c8e"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="60" y="0" width="230" height="28" backcolor="#335C81" uuid="a70c9ad2-8f79-4fa1-981b-32b0b1e3c2ce"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nombre]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="290" y="0" width="140" height="28" backcolor="#335C81" uuid="41da930e-641d-49fa-8a30-69c31a29c3da"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Monto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="430" y="0" width="210" height="28" backcolor="#335C81" uuid="ff0a797c-62c0-407b-9f61-8877b54df36b"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cliente]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="640" y="0" width="170" height="28" backcolor="#335C81" uuid="9ade78e1-e1d3-4a8e-8137-87844cda1a14"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Estado]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="810" y="0" width="145" height="28" backcolor="#335C81" uuid="530ff014-5e93-4cd7-8ef7-f6ddbcf4fc5a"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fecha Creación]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="955" y="0" width="145" height="28" backcolor="#335C81" uuid="875029ac-a165-4ede-a05e-d17dc81d3c32"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<leftPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<bottomPen lineWidth="0.5" lineColor="#1E3A5F"/>
+					<rightPen lineWidth="0.5" lineColor="#1E3A5F"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fecha Cierre]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="26">
+			<rectangle radius="0">
+				<reportElement x="0" y="0" width="1100" height="26" backcolor="#F2F6FA" uuid="9c3aeced-ff2e-4173-9397-88db2e7be484"/>
+			</rectangle>
+			<textField>
+				<reportElement x="0" y="0" width="60" height="26" uuid="c0eb93d5-8618-4f3b-a809-027ebe4562e6"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="60" y="0" width="230" height="26" uuid="f8f02477-5d97-4ce1-9a35-5d167ba13c90"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nombre}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00">
+				<reportElement x="290" y="0" width="140" height="26" uuid="01485e6c-4ab4-4536-943f-d9479d9149de"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{monto}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="430" y="0" width="210" height="26" uuid="d496877c-5e8c-46ad-aa39-8746d8cfd5ae"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="640" y="0" width="170" height="26" uuid="976149a5-e275-4554-90db-35b1b1175ccb"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="810" y="0" width="145" height="26" uuid="6d7c105b-75d7-4f15-8c86-246fb757105a"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fechaCreacion}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="955" y="0" width="145" height="26" uuid="e15e9ef1-5b53-4b56-91a4-0c9cee02b2db"/>
+				<box>
+					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fechaCierre}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="20">
+			<textField>
+				<reportElement x="0" y="0" width="550" height="20" uuid="f7a925d7-d202-4881-9b99-2aecfaa193da"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["CRM-UniPacífico · Buenaventura"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="550" y="0" width="550" height="20" uuid="297311a1-a94a-4eab-9af1-fa60c3d09b91"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="24">
+			<rectangle radius="0">
+				<reportElement x="0" y="0" width="1100" height="24" backcolor="#1E3A5F" uuid="a2be06b2-3a02-4eba-a280-bd95a6742b9f"/>
+			</rectangle>
+			<textField>
+				<reportElement x="20" y="0" width="1060" height="24" uuid="64e93a8e-a4a4-4195-81eb-c1e1bdf290c5"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Total de oportunidades: " + $V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

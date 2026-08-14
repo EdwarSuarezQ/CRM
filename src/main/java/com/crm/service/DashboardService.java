@@ -27,25 +27,48 @@ public class DashboardService {
   }
 
   public MetricasDashboard obtenerMetricas() {
-    List<com.crm.entity.Cliente> clientes = clienteService.listarTodos();
-    List<Oportunidad> oportunidades = oportunidadService.listarTodos();
-    List<com.crm.entity.Prospecto> prospectos = prospectoService.listarTodos();
+    return obtenerMetricas(null);
+  }
+
+  public MetricasDashboard obtenerMetricas(Long vendedorId) {
+    List<com.crm.entity.Cliente> todosClientes = clienteService.listarTodos();
+    List<Oportunidad> todasOportunidades = oportunidadService.listarTodos();
+    List<com.crm.entity.Prospecto> todosProspectos = prospectoService.listarTodos();
     List<com.crm.entity.Vendedor> vendedores = vendedorService.listarTodos();
 
-    long clientesActivos = clientes.stream().filter(c -> "Activo".equals(c.getEstado())).count();
-    long clientesInactivos = clientes.stream().filter(c -> "Inactivo".equals(c.getEstado())).count();
-    long oportunidadesNuevas = oportunidades.stream().filter(o -> "Nuevo".equals(o.getEstado())).count();
+    List<com.crm.entity.Cliente> clientes = (vendedorId == null)
+        ? todosClientes
+        : todosClientes.stream().filter(c -> c.getVendedor() != null
+            && c.getVendedor().getId().equals(vendedorId)).toList();
+    List<Oportunidad> oportunidades = (vendedorId == null)
+        ? todasOportunidades
+        : todasOportunidades.stream().filter(o -> o.getVendedor() != null
+            && o.getVendedor().getId().equals(vendedorId)).toList();
+    List<com.crm.entity.Prospecto> prospectos = (vendedorId == null)
+        ? todosProspectos
+        : todosProspectos.stream().filter(p -> p.getVendedor() != null
+            && p.getVendedor().getId().equals(vendedorId)).toList();
+
+    long clientesActivos = clienteService.contarPorEstado(clientes, "Activo");
+    long clientesInactivos = clienteService.contarPorEstado(clientes, "Inactivo");
+    long oportunidadesNuevas = oportunidades.stream()
+        .filter(o -> o.getEstado() != null && "Nuevo".equals(o.getEstado().getNombre())).count();
     long oportunidadesEnNegociacion = oportunidades.stream()
-        .filter(o -> "En negociación".equals(o.getEstado())).count();
-    long oportunidadesGanadas = oportunidades.stream().filter(o -> "Ganado".equals(o.getEstado())).count();
-    long oportunidadesPerdidas = oportunidades.stream().filter(o -> "Perdido".equals(o.getEstado())).count();
-    long vendedoresActivos = vendedores.stream().filter(v -> "Activo".equals(v.getEstado())).count();
-    long vendedoresInactivos = vendedores.stream().filter(v -> "Inactivo".equals(v.getEstado())).count();
+        .filter(o -> o.getEstado() != null && "En negociación".equals(o.getEstado().getNombre())).count();
+    long oportunidadesGanadas = oportunidades.stream()
+        .filter(o -> o.getEstado() != null && "Ganado".equals(o.getEstado().getNombre())).count();
+    long oportunidadesPerdidas = oportunidades.stream()
+        .filter(o -> o.getEstado() != null && "Perdido".equals(o.getEstado().getNombre())).count();
+    long vendedoresActivos = vendedores.stream()
+        .filter(v -> v.getEstado() != null && "Activo".equals(v.getEstado().getNombre())).count();
+    long vendedoresInactivos = vendedores.stream()
+        .filter(v -> v.getEstado() != null && "Inactivo".equals(v.getEstado().getNombre())).count();
 
     long totalVentasCount = ventaService.listarTodos().size();
 
     BigDecimal valorPipeline = oportunidades.stream()
-        .filter(o -> !"Ganado".equals(o.getEstado()) && !"Perdido".equals(o.getEstado()))
+        .filter(o -> o.getEstado() != null && !"Ganado".equals(o.getEstado().getNombre())
+            && !"Perdido".equals(o.getEstado().getNombre()))
         .map(Oportunidad::getMonto)
         .reduce(BigDecimal.ZERO, BigDecimal::add);
 

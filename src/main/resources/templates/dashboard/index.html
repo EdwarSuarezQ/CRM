@@ -10,11 +10,11 @@
   <div th:replace="~{fragments/nav :: nav}"></div>
   <main class="ml-64 min-h-screen p-8 bg-gray-50">
     <div class="max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p class="mt-1 text-sm text-gray-500">Vista general del rendimiento comercial</p>
-      </div>
+       <!-- Header -->
+       <div class="mb-8">
+         <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+         <p class="mt-1 text-sm text-gray-500">Hola, <span class="font-medium text-gray-700" sec:authentication="name">usuario</span> — vista general del rendimiento comercial</p>
+       </div>
       <!-- ADMIN / GERENTE KPIs -->
       <div sec:authorize="hasAnyRole('ADMIN','GERENTE')">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -30,12 +30,12 @@
           </div>
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-emerald-500">
             <p class="text-sm font-medium text-gray-500">Ventas</p>
-            <p class="text-3xl font-bold text-gray-900 mt-1">$<span th:text="${totalVentas}">0</span></p>
+            <p class="text-3xl font-bold text-gray-900 mt-1">$<span th:text="${totalVentasStr}">0</span></p>
             <p class="text-xs text-gray-400 mt-1">Registradas: <span class="font-medium" th:text="${totalVentasCount}">0</span></p>
           </div>
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-amber-500">
             <p class="text-sm font-medium text-gray-500">Valor Pipeline</p>
-            <p class="text-3xl font-bold text-gray-900 mt-1">$<span th:text="${valorPipeline}">0</span></p>
+            <p class="text-3xl font-bold text-gray-900 mt-1">$<span th:text="${valorPipelineStr}">0</span></p>
             <p class="text-xs text-gray-400 mt-1">Oportunidades abiertas</p>
           </div>
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-violet-500">
@@ -88,9 +88,15 @@
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-sm font-medium text-gray-500">Mis Clientes</p><p class="text-3xl font-bold text-gray-900 mt-1" th:text="${totalClientes}">0</p><p class="text-xs text-gray-400 mt-1">Activos: <span class="text-emerald-600 font-medium" th:text="${clientesActivos}">0</span></p></div>
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-sm font-medium text-gray-500">Mis Oportunidades</p><p class="text-3xl font-bold text-gray-900 mt-1" th:text="${totalOportunidades}">0</p><p class="text-xs text-gray-400 mt-1">En negociación: <span class="text-amber-600 font-medium" th:text="${oportunidadesEnNegociacion}">0</span></p></div>
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-sm font-medium text-gray-500">Mis Prospectos</p><p class="text-3xl font-bold text-gray-900 mt-1" th:text="${totalProspectos}">0</p><p class="text-xs text-gray-400 mt-1">Por convertir</p></div>
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-sm font-medium text-gray-500">Mis Ventas</p><p class="text-3xl font-bold text-gray-900 mt-1">$<span th:text="${totalVentasStr}">0</span></p><p class="text-xs text-gray-400 mt-1">Registradas: <span class="font-medium" th:text="${totalVentasCount}">0</span></p></div>
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6"><p class="text-sm font-medium text-gray-500">Mis Tareas Pendientes</p><p class="text-3xl font-bold text-gray-900 mt-1" th:text="${tareasPendientes}">0</p><p class="text-xs text-gray-400 mt-1">Vencidas: <span class="text-red-500 font-medium" th:text="${tareasVencidas}">0</span></p></div>
         </div>
       </div>
     </div>
   </main>
 </body>
 </html>
+
+
+
+

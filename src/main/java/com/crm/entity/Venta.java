@@ -26,9 +26,19 @@ public class Venta {
 
   private LocalDate fecha;
 
-  private String metodoPago;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "metodo_pago_id")
+  private MetodoPago metodoPago;
 
-  private String estado;
+  @Transient
+  private String metodoPagoNombre;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "estado_id")
+  private EstadoVenta estado;
+
+  @Transient
+  private String estadoNombre;
 
   private String numeroFactura;
 
@@ -84,6 +94,12 @@ public class Venta {
     }
     if (this.oportunidad != null) {
       this.oportunidadId = this.oportunidad.getId();
+    }
+    if (this.estado != null) {
+      this.estadoNombre = this.estado.getNombre();
+    }
+    if (this.metodoPago != null) {
+      this.metodoPagoNombre = this.metodoPago.getNombre();
     }
   }
 }

@@ -32,7 +32,12 @@ public class Prospecto {
 
   private String interes;
 
-  private String estado;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "estado_id")
+  private EstadoProspecto estado;
+
+  @Transient
+  private String estadoNombre;
 
   private LocalDate fechaContacto;
 
@@ -54,6 +59,9 @@ public class Prospecto {
   private void sincronizarIds() {
     if (this.vendedor != null) {
       this.vendedorId = this.vendedor.getId();
+    }
+    if (this.estado != null) {
+      this.estadoNombre = this.estado.getNombre();
     }
   }
 }

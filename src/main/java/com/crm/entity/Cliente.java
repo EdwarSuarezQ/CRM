@@ -29,7 +29,16 @@ public class Cliente {
 
   private String empresa;
 
-  private String estado;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "estado_id")
+  private EstadoCliente estado;
+
+  @Transient
+  private String estadoNombre;
+
+  private String interes;
+
+  private Long prospectoOrigenId;
 
   @Transient
   private Long vendedorId;
@@ -49,6 +58,9 @@ public class Cliente {
   private void sincronizarIds() {
     if (this.vendedor != null) {
       this.vendedorId = this.vendedor.getId();
+    }
+    if (this.estado != null) {
+      this.estadoNombre = this.estado.getNombre();
     }
   }
 }

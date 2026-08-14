@@ -10,6 +10,7 @@ public class OportunidadReporte {
   private String descripcion;
   private BigDecimal monto;
   private String estado;
+  private String color;
   private LocalDate fechaCreacion;
   private LocalDate fechaCierre;
   private String cliente;
@@ -56,6 +57,14 @@ public class OportunidadReporte {
 
   public void setEstado(String estado) {
     this.estado = estado;
+  }
+
+  public String getColor() {
+    return color;
+  }
+
+  public void setColor(String color) {
+    this.color = color;
   }
 
   public LocalDate getFechaCreacion() {

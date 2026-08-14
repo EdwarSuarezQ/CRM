@@ -7,7 +7,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.crm.entity.ActividadComercial;
+import com.crm.entity.TipoActividad;
 import com.crm.repository.ActividadComercialRepository;
+import com.crm.repository.TipoActividadRepository;
 
 @Service
 public class ActividadComercialService {
@@ -21,18 +23,29 @@ public class ActividadComercialService {
   @Autowired
   private VendedorService vendedorService;
 
+  @Autowired
+  private ClienteService clienteService;
+
+  @Autowired
+  private TipoActividadRepository tipoActividadRepository;
+
   public List<ActividadComercial> listarTodos() {
     return actividadComercialRepository.findAll();
   }
 
   public ActividadComercial guardar(ActividadComercial actividadComercial) {
+    if (actividadComercial.getTipoNombre() != null && !actividadComercial.getTipoNombre().isBlank()) {
+      actividadComercial.setTipo(tipoActividadRepository.findByNombre(actividadComercial.getTipoNombre()).orElse(null));
+    }
     return actividadComercialRepository.save(actividadComercial);
   }
 
-  public ActividadComercial guardar(ActividadComercial actividadComercial, Long oportunidadId, Long vendedorId) {
+  public ActividadComercial guardar(ActividadComercial actividadComercial, Long oportunidadId,
+      Long vendedorId, Long clienteId) {
     actividadComercial.setOportunidad(oportunidadId != null ? oportunidadService.buscarPorId(oportunidadId) : null);
     actividadComercial.setVendedor(vendedorId != null ? vendedorService.buscarPorId(vendedorId) : null);
-    return actividadComercialRepository.save(actividadComercial);
+    actividadComercial.setCliente(clienteId != null ? clienteService.buscarPorId(clienteId) : null);
+    return guardar(actividadComercial);
   }
 
   public ActividadComercial buscarPorId(Long id) {

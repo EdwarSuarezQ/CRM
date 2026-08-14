@@ -3,9 +3,6 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ventas" pageWidth="1140" pageHeight="595" orientation="Landscape" columnWidth="1100" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b2c3d4e5-0002-0002-0002-000000000002">
 	<parameter name="ReportTitle" class="java.lang.String"/>
 	<parameter name="FechaReporte" class="java.lang.String"/>
-	<queryString>
-		<![CDATA[]]>
-	</queryString>
 	<field name="id" class="java.lang.Long">
 		<fieldDescription><![CDATA[id]]></fieldDescription>
 	</field>
@@ -213,19 +210,19 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression>
 			</textField>
-			<textField pattern="¤ #,##0.00">
-				<reportElement x="210" y="0" width="120" height="26" uuid="f05c8bac-c5da-4221-ad70-f90d20338ad2"/>
-				<box>
-					<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
-					<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
-					<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
-					<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="DejaVu Sans" size="9"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{monto}]]></textFieldExpression>
-			</textField>
+		<textField pattern="¤ #,##0.00">
+			<reportElement x="210" y="0" width="120" height="26" uuid="f05c8bac-c5da-4221-ad70-f90d20338ad2"/>
+			<box>
+				<topPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				<leftPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				<bottomPen lineWidth="0.5" lineColor="#C9D4DF"/>
+				<rightPen lineWidth="0.5" lineColor="#C9D4DF"/>
+			</box>
+			<textElement textAlignment="Right" verticalAlignment="Middle">
+				<font fontName="DejaVu Sans" size="9"/>
+			</textElement>
+			<textFieldExpression><![CDATA[$F{monto}]]></textFieldExpression>
+		</textField>
 			<textField pattern="dd/MM/yyyy">
 				<reportElement x="330" y="0" width="100" height="26" uuid="04eb7d20-9d62-4da7-b9e8-427063adf8a9"/>
 				<box>
@@ -313,7 +310,7 @@
 				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font fontName="DejaVu Sans" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA["CRM - Sistema de Gestión Comercial"]]></textFieldExpression>
+				<textFieldExpression><![CDATA["CRM-UniPacífico · Buenaventura"]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement x="550" y="0" width="550" height="20" uuid="4a9cb391-17a5-400b-a66c-01ddf48521cd"/>

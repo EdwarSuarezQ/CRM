@@ -20,11 +20,8 @@
           <input type="hidden" th:field="*{id}" />
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
-            <select th:field="*{tipo}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
-              <option value="Llamada">Llamada</option>
-              <option value="Visita">Visita</option>
-              <option value="Reunión">Reunión</option>
-              <option value="Correo">Correo</option>
+            <select th:field="*{tipoNombre}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option th:each="t : ${tiposActividad}" th:value="${t.nombre}" th:text="${t.nombre}"></option>
             </select>
           </div>
           <div>
@@ -47,6 +44,13 @@
             </select>
           </div>
           <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Cliente</label>
+            <select th:field="*{clienteId}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="">Sin asignar</option>
+              <option th:each="cliente : ${clientes}" th:value="${cliente.id}" th:text="${cliente.nombre}"></option>
+            </select>
+          </div>
+          <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Vendedor</label>
             <select th:field="*{vendedorId}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
               <option value="">Sin asignar</option>
@@ -63,3 +67,7 @@
   </main>
 </body>
 </html>
+
+
+
+

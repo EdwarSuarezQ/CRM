@@ -29,18 +29,14 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Prioridad</label>
-            <select th:field="*{prioridad}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
-              <option value="Baja">Baja</option>
-              <option value="Media">Media</option>
-              <option value="Alta">Alta</option>
+            <select th:field="*{prioridadNombre}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option th:each="p : ${prioridadesTarea}" th:value="${p.nombre}" th:text="${p.nombre}"></option>
             </select>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-            <select th:field="*{estado}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
-              <option value="Pendiente">Pendiente</option>
-              <option value="En progreso">En progreso</option>
-              <option value="Completada">Completada</option>
+            <select th:field="*{estadoNombre}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option th:each="e : ${estadosTarea}" th:value="${e.nombre}" th:text="${e.nombre}"></option>
             </select>
           </div>
           <div>
@@ -54,6 +50,20 @@
               <option th:each="v : ${vendedores}" th:value="${v.id}" th:text="${v.nombre}"></option>
             </select>
           </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Cliente</label>
+            <select th:field="*{clienteId}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="">Sin asignar</option>
+              <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombre}"></option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Oportunidad</label>
+            <select th:field="*{oportunidadId}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none">
+              <option value="">Sin asignar</option>
+              <option th:each="o : ${oportunidades}" th:value="${o.id}" th:text="${o.nombre}"></option>
+            </select>
+          </div>
           <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
             <button type="submit" class="inline-flex items-center gap-1.5 px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Guardar</button>
             <a th:href="@{/tareas}" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Cancelar</a>
@@ -64,3 +74,7 @@
   </main>
 </body>
 </html>
+
+
+
+

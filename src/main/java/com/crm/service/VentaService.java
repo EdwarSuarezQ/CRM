@@ -5,7 +5,11 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.crm.entity.EstadoVenta;
+import com.crm.entity.MetodoPago;
 import com.crm.entity.Venta;
+import com.crm.repository.EstadoVentaRepository;
+import com.crm.repository.MetodoPagoRepository;
 import com.crm.repository.VentaRepository;
 
 @Service
@@ -23,6 +27,12 @@ public class VentaService {
   @Autowired
   private OportunidadService oportunidadService;
 
+  @Autowired
+  private EstadoVentaRepository estadoVentaRepository;
+
+  @Autowired
+  private MetodoPagoRepository metodoPagoRepository;
+
   public List<Venta> listarTodos() {
     return ventaRepository.findAll();
   }
@@ -31,6 +41,8 @@ public class VentaService {
     if (venta.getFecha() == null) {
       venta.setFecha(LocalDate.now());
     }
+    resolverEstado(venta);
+    resolverMetodoPago(venta);
     return ventaRepository.save(venta);
   }
 
@@ -39,6 +51,18 @@ public class VentaService {
     venta.setVendedor(vendedorId != null ? vendedorService.buscarPorId(vendedorId) : null);
     venta.setOportunidad(oportunidadId != null ? oportunidadService.buscarPorId(oportunidadId) : null);
     return guardar(venta);
+  }
+
+  private void resolverEstado(Venta venta) {
+    if (venta.getEstadoNombre() != null && !venta.getEstadoNombre().isBlank()) {
+      venta.setEstado(estadoVentaRepository.findByNombre(venta.getEstadoNombre()).orElse(null));
+    }
+  }
+
+  private void resolverMetodoPago(Venta venta) {
+    if (venta.getMetodoPagoNombre() != null && !venta.getMetodoPagoNombre().isBlank()) {
+      venta.setMetodoPago(metodoPagoRepository.findByNombre(venta.getMetodoPagoNombre()).orElse(null));
+    }
   }
 
   public Venta buscarPorId(Long id) {
@@ -56,7 +80,7 @@ public class VentaService {
 
   public BigDecimal totalVentas() {
     return ventaRepository.findAll().stream()
-        .filter(v -> "Pagada".equals(v.getEstado()) || v.getEstado() == null)
+        .filter(v -> v.getEstado() != null && "Pagada".equals(v.getEstado().getNombre()))
         .map(Venta::getMonto)
         .reduce(BigDecimal.ZERO, BigDecimal::add);
   }

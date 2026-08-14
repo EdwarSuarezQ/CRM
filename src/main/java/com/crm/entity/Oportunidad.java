@@ -27,7 +27,12 @@ public class Oportunidad {
 
   private BigDecimal monto;
 
-  private String estado;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "estado_id")
+  private EstadoOportunidad estado;
+
+  @Transient
+  private String estadoNombre;
 
   private LocalDate fechaCreacion;
 
@@ -68,6 +73,9 @@ public class Oportunidad {
     }
     if (this.vendedor != null) {
       this.vendedorId = this.vendedor.getId();
+    }
+    if (this.estado != null) {
+      this.estadoNombre = this.estado.getNombre();
     }
   }
 }

@@ -33,6 +33,7 @@ public class UsuarioService {
       if (existente != null) {
         existente.setUsername(usuario.getUsername());
         existente.setRol(usuario.getRol());
+        existente.setVendedor(usuario.getVendedor());
         if (usuario.getPassword() != null && !usuario.getPassword().isBlank()) {
           existente.setPassword(passwordEncoder.encode(usuario.getPassword()));
         }
@@ -44,6 +45,16 @@ public class UsuarioService {
 
   public Usuario buscarPorId(Long id) {
     return usuarioRepository.findById(id).orElse(null);
+  }
+
+  public Usuario buscarPorUsername(String username) {
+    return usuarioRepository.findByUsername(username);
+  }
+
+  public void enlazarVendedor(Usuario usuario, com.crm.entity.Vendedor vendedor) {
+    usuario.setVendedor(vendedor);
+    usuario.setPassword(passwordEncoder.encode("vendedor"));
+    usuarioRepository.save(usuario);
   }
 
   public void eliminar(Long id) {
