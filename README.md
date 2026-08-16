@@ -25,14 +25,14 @@ Plataforma web CRM desarrollada como proyecto académico para la materia **Elect
 
 ## Requisitos Previos
 
-| Herramienta | Versión mínima |
-|--------------|----------------|
-| Java JDK    | 17+            |
-| Maven       | 3.8+ (se incluye el wrapper `mvnw`) |
-| Node.js + npm | 18+ (para compilar el CSS de Tailwind) |
-| MariaDB     | 11.x           |
+| Herramienta       | Versión mínima                                     |
+| ----------------- | -------------------------------------------------- |
+| Java JDK          | 17+                                                |
+| Maven             | 3.8+ (se incluye el wrapper `mvnw`)                |
+| Node.js + npm     | 18+ (para compilar el CSS de Tailwind)             |
+| MariaDB           | 11.x                                               |
 | Jaspersoft Studio | 6.x (opcional, solo para editar reportes `.jrxml`) |
-| Navegador web | Chrome, Firefox o Edge (moderno) |
+| Navegador web     | Chrome, Firefox o Edge (moderno)                   |
 
 ## Instalación y Configuración
 
@@ -58,7 +58,7 @@ Editar `src/main/resources/application.properties` con tus credenciales:
 ```properties
 spring.datasource.url=jdbc:mariadb://localhost:3306/crm
 spring.datasource.username=root
-spring.datasource.password=mariadb123
+spring.datasource.password=micontraseña123
 ```
 
 > La aplicación usa `spring.jpa.hibernate.ddl-auto=update`, así que las tablas se crean automáticamente al iniciar.
@@ -100,25 +100,44 @@ java -jar target/crm-0.0.1-SNAPSHOT.jar
 - URL: **http://localhost:8080**
 - Al iniciar, se crean automáticamente los siguarios de prueba (ver `DataInitializer.java`):
 
-| Usuario   | Contraseña  | Rol         |
-|-----------|-------------|-------------|
-| admin     | admin       | ADMIN       |
-| gerente   | gerente     | GERENTE     |
-| vendedor  | vendedor    | VENDEDOR    |
+| Usuario  | Contraseña | Rol      |
+| -------- | ---------- | -------- |
+| admin    | admin      | ADMIN    |
+| gerente  | gerente    | GERENTE  |
+| vendedor | vendedor   | VENDEDOR |
 
 ## Módulos del Sistema
 
-- **Dashboard** - Indicadores comerciales (KPIs) según el rol del usuario
-- **Clientes** - Registro y gestión de clientes
-- **Prospectos** - Seguimiento de prospectos comerciales
-- **Oportunidades** - Gestión de oportunidades de venta (nuevo, contactado, en negociación, ganado, perdido)
-- **Actividades Comerciales** - Registro de llamadas, visitas, reuniones y correos
-- **Tareas** - Seguimiento de tareas con prioridad y estado
-- **Ventas** - Registro de ventas con método de pago y factura
-- **Reportes** - Centro de exportaciones e informes (solo ADMIN/GERENTE):
-  - **Exportaciones Jasper (PDF/Excel):** Ventas (`/reportes/pdf/ventas` y `/reportes/pdf/ventas/excel`)
-  - **Reportes en pantalla:** Oportunidades, Clientes y Por Vendedor (con filtros por fecha, vendedor y estado)
-- **Usuarios y Roles** - Gestión de accesos por rol (solo ADMIN)
+Cada módulo tiene su propio controlador, servicio, repositorio y vistas Thymeleaf:
+
+| Módulo                      | Ruta                               | Función                                                                                                                                                                                                                   |
+| --------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard**               | `/dashboard`                       | Indicadores comerciales (KPIs) según el rol: prospectos, clientes, valor de pipeline, ventas y tareas.                                                                                                                    |
+| **Prospectos**              | `/prospectos`                      | Registro y seguimiento de prospectos (leads) con su estado, asignación a vendedor y filtros. Incluye el botón _Convertir_.                                                                                                |
+| **Clientes**                | `/clientes`                        | Registro y gestión de clientes (compradores ya concretados), con estado y asignación a vendedor. Pueden crearse directo o por conversión de un prospecto.                                                                 |
+| **Oportunidades**           | `/oportunidades`                   | Gestión de oportunidades de venta asociadas a un cliente y un vendedor, con monto y estados (nuevo, contactado, en negociación, ganado, perdido).                                                                         |
+| **Actividades Comerciales** | `/actividades`                     | Registro de llamadas, visitas, reuniones y correos ligados a una oportunidad, cliente y vendedor, con fecha y resultado.                                                                                                  |
+| **Tareas**                  | `/tareas`                          | Seguimiento de tareas con prioridad y estado; permite completar y reabrir.                                                                                                                                                |
+| **Ventas**                  | `/ventas`                          | Registro y consulta de ventas (generadas al cerrar una oportunidad como ganada, o manualmente), con método de pago, estado y número de factura.                                                                           |
+| **Vendedores**              | `/vendedores`                      | Registro y gestión de vendedores (recurso humano comercial).                                                                                                                                                              |
+| **Reportes**                | `/reportes` (solo ADMIN/GERENTE)   | Centro de informes en pantalla (ventas, oportunidades, clientes y por vendedor) y exportaciones **Jasper (PDF/Excel)** de ventas, oportunidades, clientes y desempeño por vendedor. Filtros por fecha, vendedor y estado. |
+| **Usuarios y Roles**        | `/usuarios`, `/roles` (solo ADMIN) | Gestión de accesos: usuarios (contraseña cifrada BCrypt) y catálogo de roles.                                                                                                                                             |
+| **API REST**                | `/api/**` (sin CSRF)               | Endpoints REST para integraciones externas.                                                                                                                                                                               |
+
+### Flujo comercial (ciclo de venta)
+
+```
+Prospecto ──(Convertir)──▶ Cliente ◀──(1:N)── Oportunidad ──(cerrar Ganado)──▶ Venta
+    │                          │
+    └──────── Vendedor ────────┘
+```
+
+1. Se registra un **Prospecto** (lead) y se le asigna un vendedor.
+2. Con el botón _Convertir_ se copian sus datos a un nuevo **Cliente** (`prospectoOrigenId` guarda el rastro) y el prospecto queda estado _"Convertido"_.
+3. Sobre el **Cliente** se crea una **Oportunidad** de venta (con monto y estado).
+4. Al cerrar la oportunidad como **Ganado**, el sistema crea automáticamente la **Venta** (trazabilidad venta → oportunidad).
+5. Durante el ciclo se registran **Actividades** y **Tareas** para dar seguimiento.
+6. Gerencia y Admin consultan **Reportes** filtrables y exportables.
 
 ## Roles del Sistema
 

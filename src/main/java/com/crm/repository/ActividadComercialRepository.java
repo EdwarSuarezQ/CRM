@@ -1,6 +1,6 @@
 package com.crm.repository;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +15,6 @@ public interface ActividadComercialRepository extends JpaRepository<ActividadCom
          "(:fechaInicio IS NULL OR a.fecha >= :fechaInicio) AND " +
          "(:fechaFin IS NULL OR a.fecha <= :fechaFin)")
   List<ActividadComercial> buscar(@Param("tipo") String tipo, @Param("vendedorId") Long vendedorId,
-                                  @Param("fechaInicio") LocalDateTime fechaInicio,
-                                  @Param("fechaFin") LocalDateTime fechaFin);
+                                  @Param("fechaInicio") LocalDate fechaInicio,
+                                  @Param("fechaFin") LocalDate fechaFin);
 }

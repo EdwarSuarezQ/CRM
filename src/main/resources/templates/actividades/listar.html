@@ -198,7 +198,7 @@
                   ></td>
                   <td
                     class="py-3 px-4 text-gray-500"
-                    th:text="${actividad.fecha != null} ? ${#temporals.format(actividad.fecha, 'dd/MM/yyyy HH:mm')} : '—'"
+                    th:text="${actividad.fecha != null} ? ${#temporals.format(actividad.fecha, 'dd/MM/yyyy')} : '—'"
                   ></td>
                   <td class="py-3 px-4" th:text="${actividad.resultado}"></td>
                   <td

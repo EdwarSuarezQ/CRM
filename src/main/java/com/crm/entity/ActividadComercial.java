@@ -3,7 +3,7 @@ package com.crm.entity;
 import jakarta.persistence.*;
 import jakarta.persistence.PostLoad;
 import jakarta.validation.constraints.NotNull;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -29,7 +29,7 @@ public class ActividadComercial {
 
   private String descripcion;
 
-  private LocalDateTime fecha;
+  private LocalDate fecha;
 
   private String resultado;
 

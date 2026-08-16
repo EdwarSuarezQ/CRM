@@ -42,7 +42,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Configuration
 public class DataInitializer {
@@ -317,7 +316,7 @@ public class DataInitializer {
         ActividadComercial a1 = new ActividadComercial();
         a1.setTipo(tipoActividad(tipoActividadRepository, "Llamada", "background-color:#dbeafe;color:#1d4ed8"));
         a1.setDescripcion("Llamada de seguimiento con decisor");
-        a1.setFecha(LocalDateTime.now().minusDays(4));
+        a1.setFecha(LocalDate.now().minusDays(4));
         a1.setResultado("Interesado en propuesta");
         a1.setOportunidad(o1);
         a1.setVendedor(v1);
@@ -326,7 +325,7 @@ public class DataInitializer {
         ActividadComercial a2 = new ActividadComercial();
         a2.setTipo(tipoActividad(tipoActividadRepository, "Visita", "background-color:#ede9fe;color:#6d28d9"));
         a2.setDescripcion("Visita técnica a instalaciones del cliente");
-        a2.setFecha(LocalDateTime.now().minusDays(2));
+        a2.setFecha(LocalDate.now().minusDays(2));
         a2.setResultado("Reunión positiva");
         a2.setOportunidad(o2);
         a2.setVendedor(v2);
@@ -335,7 +334,7 @@ public class DataInitializer {
         ActividadComercial a3 = new ActividadComercial();
         a3.setTipo(tipoActividad(tipoActividadRepository, "Correo", "background-color:#ffedd5;color:#c2410c"));
         a3.setDescripcion("Envío de cotización formal");
-        a3.setFecha(LocalDateTime.now().minusDays(1));
+        a3.setFecha(LocalDate.now().minusDays(1));
         a3.setResultado("Cotización entregada");
         a3.setOportunidad(o1);
         a3.setVendedor(v1);
